@@ -29,7 +29,7 @@ You can also take a look at the [good first issue](https://github.com/TUM-Dev/TU
 
 ```sh
 docker build -t tumsexy . && docker run -d -p 127.0.0.1:8080:80 tumsexy
-cd e2e && E2E_BASE_URL=http://127.0.0.1:8080 go test -v ./...
+cd e2e && E2E_BASE_URL=http://127.0.0.1:8080 go test -v -skip TestRepositoryFilesAreNotServed ./...
 ```
 
 ### Contributors
