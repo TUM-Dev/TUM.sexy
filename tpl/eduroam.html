@@ -1,23 +1,46 @@
-{{define "title"}}Configure eduroam Wifi{{end}}
+{{define "title"}}{{t "title.eduroam"}}{{end}}
+
+{{define "hero"}}
+<div class="hero-body hero-body-compact">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">tum.sexy</a> <span aria-hidden="true">/</span> eduroam</nav>
+    <h1 class="hero-title">{{t "edu.title"}}</h1>
+    <p class="hero-lede">{{t "edu.lede"}}</p>
+</div>
+{{end}}
 
 {{define "content"}}
-<div class="row" id="header-row">
-    <h1 id="sexy-name"><a href="http://tum.sexy">TUM<strong>.sexy</strong></a> | eduroam config</h1>
-</div>
-<div class="row" style="margin-top:10%; text-align: center;">
-    <h3>How to configure your eduroam securely</h3>
-    <ul>
-        <li>Eduroam setup on Android is secure even without CAT. Please have a look at the <a href="https://doku.lrz.de/pages/viewpage.action?pageId=39093089">setup instructions</a>.</li>
-        <li>For all other operating systems, use the automatic setup of the <a href="http://app.tum.sexy">TUM Campus App</a> (recommended) or use a profile from <a href="https://cat.eduroam.org/">Eduroam CAT</a>.</li>
-        <li>If configured wrongly, third parties are able to see your password in plaintext.</li>
+<main class="wrap" id="main">
+<div class="edu-grid">
+<div>
+    <ul class="steps">
+        <li class="card step">
+            <span class="pill pill-accent">{{t "edu.recommended"}}</span>
+            <h2>{{t "edu.app.title"}}</h2>
+            <p>{{th "edu.app.text"}}</p>
+        </li>
+        <li class="card step">
+            <h2>{{t "edu.android.title"}}</h2>
+            <p>{{th "edu.android.text"}}</p>
+        </li>
+        <li class="card step">
+            <h2>{{t "edu.cat.title"}}</h2>
+            <p>{{th "edu.cat.text"}}</p>
+        </li>
     </ul>
-
-    <br>
-    <br>
-
-    <h5>Further readings / References</h5>
-    <ul>
-        <li><a href="https://doku.lrz.de/display/PUBLIC/eduroam">LRZ: eduroam CAT profile download</a></li>
-    </ul>
 </div>
+<div class="edu-side">
+    <aside class="card note">
+        <h2>{{t "edu.why.title"}}</h2>
+        <p>{{t "edu.why.text"}}</p>
+    </aside>
+
+    <section class="card further">
+        <h2>{{t "edu.further"}}</h2>
+        <ul class="link-list">
+            <li><a href="https://doku.lrz.de/display/PUBLIC/eduroam">{{t "edu.lrz"}}</a></li>
+        </ul>
+    </section>
+</div>
+</div>
+</main>
 {{end}}
