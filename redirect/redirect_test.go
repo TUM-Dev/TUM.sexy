@@ -23,8 +23,8 @@ func TestTarget(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.sub, func(t *testing.T) {
-			if got := target(tt.sub); got != tt.want {
-				t.Errorf("target(%q) = %q, want %q", tt.sub, got, tt.want)
+			if got := Target(tt.sub); got != tt.want {
+				t.Errorf("Target(%q) = %q, want %q", tt.sub, got, tt.want)
 			}
 		})
 	}
