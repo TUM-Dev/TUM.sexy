@@ -1,1 +1,1 @@
-- [ ] I made sure that the arrays in `routes.php` are still alphabetically sorted. :sparkles: 
+- [ ] I made sure that the lists in `redirect/routes.go` are still alphabetically sorted. :sparkles:
