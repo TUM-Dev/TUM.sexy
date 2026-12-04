@@ -5,6 +5,14 @@ TUM.sexy
 
 Code of https://tum.sexy. A website providing some links, redirects and tools regarding the Technical University Munich
 
+<p>
+  <img src="docs/screenshots/desktop-light.png" alt="The tum.sexy start page on desktop in light mode" width="640">
+  <img src="docs/screenshots/mobile-light.png" alt="The tum.sexy start page on a phone in light mode" width="185">
+</p>
+<p>
+  <img src="docs/screenshots/desktop-dark.png" alt="The tum.sexy start page on desktop in dark mode" width="640">
+  <img src="docs/screenshots/mobile-dark.png" alt="The tum.sexy start page on a phone in dark mode" width="185">
+</p>
 
 **Redirects** like
 * hunger.tum.sexy → TUM.menu
