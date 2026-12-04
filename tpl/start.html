@@ -1,3 +1,4 @@
+{{define "content"}}
 <div class="row" id="header-row">
     <h1 id="sexy-name">TUM<strong>.sexy</strong></h1>
     <div id="github-star-container">
@@ -27,20 +28,15 @@
             </div>
 
             <div class="row">
-                    {% for section,elements in routes %}
-                        {% if loop.index % 2 == 0 %}
-                            </div><div class="one-half column semester" {% if section=="Others" %} id="othersSection" {% endif %} data-ss-forceadditional="{{ section }}">
-                        {% endif %}
-                        {% if loop.index % 2 == 1 %}
-                            {% if loop.index != 1 %}</div>{%endif%}<div class="one-half column semester" {% if section=="Others" %} id="othersSection" {% endif %} data-ss-forceadditional="{{ section }}">
-                        {% endif %}
-                        <h4>{{ section }}</h4>
-                        {% for route in elements %}
-                            <li>{{ route.desc }} — <a href="https://{{ route.sub }}.tum.sexy">{{ route.sub }}.tum.sexy</a>
+                    {{range $i, $_ := .Sections}}
+                        {{if $i}}</div>{{end}}<div class="one-half column semester"{{if eq .Name "Others"}} id="othersSection"{{end}} data-ss-forceadditional="{{.Name}}">
+                        <h4>{{.Name}}</h4>
+                        {{range .Entries}}
+                            <li>{{.Description}} — <a href="https://{{.Sub}}.tum.sexy">{{.Sub}}.tum.sexy</a>
                                 <img class="pin" src="img/pin-material.svg" alt="pin" onclick="addPin(this)">
                             </li>
-                        {% endfor %}
-                    {% endfor %}
+                        {{end}}
+                    {{end}}
             </div>
         </div>
     </div>
@@ -113,6 +109,15 @@
         }
     })();
 </script>
-{% if cats == "show" %}
+{{if .Cats}}
     <script async defer src="/js/cats.js"></script>
-{% endif %}
+{{end}}
+{{end}}
+
+{{define "footer-left"}}
+{{if not .Cats}}
+    <div class="left">
+        <a href="/cats">Gimme' cats!</a>
+    </div>
+{{end}}
+{{end}}

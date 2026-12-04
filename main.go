@@ -1,0 +1,130 @@
+// Command tum.sexy serves tum.sexy and redirects its subdomains.
+package main
+
+import (
+	"bytes"
+	"embed"
+	"flag"
+	"html/template"
+	"io"
+	"io/fs"
+	"log"
+	"mime"
+	"net/http"
+	"strings"
+	"time"
+
+	"github.com/TUM-Dev/TUM.sexy/redirect"
+	"github.com/klauspost/compress/gzhttp"
+)
+
+var (
+	//go:embed css img js pret favicon.png opensearchdescription.xml
+	public embed.FS
+	//go:embed tpl
+	templates embed.FS
+)
+
+func main() {
+	addr := flag.String("addr", ":80", "address to listen on")
+	flag.Parse()
+	// alpine has no /etc/mime.types.
+	for ext, typ := range map[string]string{".ogg": "audio/ogg", ".mp3": "audio/mpeg"} {
+		if err := mime.AddExtensionType(ext, typ); err != nil {
+			log.Fatal(err)
+		}
+	}
+	srv := &http.Server{
+		Addr:              *addr,
+		Handler:           gzhttp.GzipHandler(newSite()),
+		ReadHeaderTimeout: 10 * time.Second,
+		WriteTimeout:      time.Minute,
+		IdleTimeout:       2 * time.Minute,
+	}
+	log.Fatal(srv.ListenAndServe())
+}
+
+// site serves pages rendered at startup.
+type site struct {
+	front, cats, eduroam []byte
+	// modTime is the startup time; embedded files have none.
+	modTime time.Time
+}
+
+func newSite() *site {
+	sections := redirect.Sections()
+	type startPage struct {
+		Sections []redirect.Section
+		Cats     bool
+	}
+	return &site{
+		front:   mustRender("start.html", startPage{sections, false}),
+		cats:    mustRender("start.html", startPage{sections, true}),
+		eduroam: mustRender("eduroam.html", nil),
+		modTime: time.Now(),
+	}
+}
+
+func mustRender(page string, data any) []byte {
+	t := template.Must(template.ParseFS(templates, "tpl/layout.html", "tpl/"+page))
+	var b bytes.Buffer
+	if err := t.Execute(&b, data); err != nil {
+		panic(err)
+	}
+	return b.Bytes()
+}
+
+// ServeHTTP ports the old .htaccess: files are served on every host, anything else on a subdomain redirects.
+func (s *site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	p := r.URL.Path
+	host, _, _ := strings.Cut(strings.ToLower(r.Host), ":")
+	apex := host == "tum.sexy" || host == "www.tum.sexy"
+	switch {
+	case p == "/index.php" || apex && p == "/":
+		if q := r.URL.Query(); q.Has("cats") && q.Get("cats") != "0" {
+			writePage(w, s.cats)
+		} else {
+			writePage(w, s.front)
+		}
+	case apex && p == "/cats":
+		writePage(w, s.cats)
+	case p == "/eduroam.php":
+		writePage(w, s.eduroam)
+	case isFile(p):
+		s.serveFile(w, r, p)
+	case !apex:
+		redirect.Serve(w, r)
+	case isDir(p):
+		http.Redirect(w, r, p+"/", http.StatusMovedPermanently)
+	case strings.HasSuffix(p, "/") && isFile(p+"index.html"):
+		s.serveFile(w, r, p+"index.html")
+	default:
+		http.NotFound(w, r)
+	}
+}
+
+func writePage(w http.ResponseWriter, page []byte) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Write(page)
+}
+
+func isFile(p string) bool {
+	info, err := fs.Stat(public, strings.TrimPrefix(p, "/"))
+	return err == nil && !info.IsDir()
+}
+
+func isDir(p string) bool {
+	info, err := fs.Stat(public, strings.TrimPrefix(p, "/"))
+	return err == nil && info.IsDir()
+}
+
+// serveFile serves p from public. Unlike http.FileServer, it doesn't redirect /pret/index.html or list directories.
+func (s *site) serveFile(w http.ResponseWriter, r *http.Request, p string) {
+	f, err := public.Open(strings.TrimPrefix(p, "/"))
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	defer f.Close()
+	http.ServeContent(w, r, p, s.modTime, f.(io.ReadSeeker)) // embed.FS files are seekable
+}
