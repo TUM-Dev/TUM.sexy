@@ -23,13 +23,23 @@ Take a look at the [redirect/](https://github.com/TUM-Dev/TUM.sexy/tree/master/r
 
 You can also take a look at the [good first issue](https://github.com/TUM-Dev/TUM.sexy/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) label to identify good issues to start with.
 
+### Development
+
+The site is a single Go binary. It picks the page by the `Host` header, so run it and pass one:
+
+```sh
+go run . -addr :8080
+curl -H 'Host: tum.sexy' localhost:8080              # front page
+curl -I -H 'Host: hunger.tum.sexy' localhost:8080    # redirect
+```
+
 ### Tests
 
-`e2e/` holds black-box HTTP tests that run against any running instance of the site:
+`go test ./...` checks the redirect rules. `e2e/` holds black-box HTTP tests that run against any running instance of the site:
 
 ```sh
 docker build -t tumsexy . && docker run -d -p 127.0.0.1:8080:80 tumsexy
-cd e2e && E2E_BASE_URL=http://127.0.0.1:8080 go test -v -skip TestRepositoryFilesAreNotServed ./...
+cd e2e && E2E_BASE_URL=http://127.0.0.1:8080 go test -v ./...
 ```
 
 ### Contributors

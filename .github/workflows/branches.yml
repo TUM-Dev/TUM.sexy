@@ -7,16 +7,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Setup PHP 8.6
-        uses: shivammathur/setup-php@v2
+      - uses: actions/setup-go@v7
         with:
-          php-version: '8.6'
-      - name: Validate composer.json and composer.lock
-        run: composer validate
-      - name: Install dependencies
-        run: composer install --prefer-dist --no-progress --no-suggest
-      - name: Run test suite
-        run: composer test
+          go-version-file: go.mod
+          cache: false
+      - run: test -z "$(gofmt -l . | tee /dev/stderr)"
+      - run: go vet ./...
+      - run: go test ./...
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -36,8 +33,7 @@ jobs:
         working-directory: e2e
         env:
           E2E_BASE_URL: http://127.0.0.1:8080
-        # TestRepositoryFilesAreNotServed fails until the image stops shipping .git, composer files etc.
-        run: go test -count=1 -v -skip TestRepositoryFilesAreNotServed ./...
+        run: go test -count=1 -v ./...
       - name: Server logs
         if: failure()
         run: docker logs tumsexy

@@ -1,7 +1,7 @@
 version: 2
 updates:
-  - package-ecosystem: "composer"
-    directory: "/" # Location of package manifests
+  - package-ecosystem: "gomod"
+    directory: "/"
     schedule:
       interval: "monthly"
   - package-ecosystem: "docker"

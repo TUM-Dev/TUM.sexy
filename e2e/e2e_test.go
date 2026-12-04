@@ -72,7 +72,7 @@ func expectRedirect(t *testing.T, host, path, wantLocation string) {
 	res := get(t, host, path)
 	if res.status != http.StatusFound || res.location != wantLocation {
 		t.Errorf("GET %s%s\n got: %d %s\nwant: 302 %s\n"+
-			"Changed this route or synonym in redirect/routes.php? Update the expected URL or synonym pair in this test.",
+			"Changed this route or synonym in redirect/routes.go? Update the expected URL or synonym pair in this test.",
 			host, path, res.status, res.location, wantLocation)
 	}
 }
@@ -174,7 +174,7 @@ func TestForeignHostRedirectsHome(t *testing.T) {
 // --- Synonyms: each must redirect exactly like the route it names ---
 
 func TestEverySynonymRedirectsLikeItsRoute(t *testing.T) {
-	// From $synonyms in redirect/routes.php, minus roomfinder: it names another
+	// From synonyms in redirect/routes.go, minus roomfinder: it names another
 	// synonym (finder), which isn't resolved, so it redirects home today.
 	synonyms := []struct{ synonym, route string }{
 		{"365", "semesterticket"}, {"a", "artemis"}, {"ada", "advalgs"}, {"afl", "automata"},
@@ -230,7 +230,7 @@ func TestJSONEndpointServesEveryRoute(t *testing.T) {
 	routes := fetchRoutes(t)
 
 	if len(routes) < 170 {
-		t.Errorf("got %d routes, want about 179 (as in redirect/routes.php)", len(routes))
+		t.Errorf("got %d routes, want about 179 (as in redirect/routes.go)", len(routes))
 	}
 }
 
@@ -263,10 +263,10 @@ func TestEveryRouteHasDescriptionAndDestination(t *testing.T) {
 			}
 		}
 		if route["description"] == "" {
-			t.Errorf("route %q in redirect/routes.php has no description", sub)
+			t.Errorf("route %q in redirect/routes.go has no description", sub)
 		}
 		if route["target"] == "" && route["moodle_id"] == "" {
-			t.Errorf("route %q in redirect/routes.php has neither target nor moodle_id", sub)
+			t.Errorf("route %q in redirect/routes.go has neither target nor moodle_id", sub)
 		}
 	}
 }
@@ -359,7 +359,7 @@ func TestFrontPageListsHungerUnderSpecial(t *testing.T) {
 }
 
 func TestFrontPageListsRouteWithoutSectionUnderOthers(t *testing.T) {
-	// Example: aso is in no section of redirect/routes.php.
+	// Example: aso is in no section of redirect/routes.go.
 	others := frontPageSection(t, getPage(t, "tum.sexy", "/"), "Others")
 
 	if !strings.Contains(others, `Applied Strategy and Organization — <a href="https://aso.tum.sexy">aso.tum.sexy</a>`) {
@@ -576,6 +576,8 @@ func TestServerCodeAndTemplatesAreNotServed(t *testing.T) {
 		{"/.htaccess", "RewriteEngine"},
 		{"/setup.php", "<?php"},
 		{"/redirect/routes.php", "<?php"},
+		{"/redirect/routes.go", "package redirect"},
+		{"/tpl/layout.html", "{{block"},
 		{"/tpl/main.twig", "{% include"},
 		{"/tpl/start.twig", "{% for"},
 		{"/tmp/", "compile"},
@@ -604,6 +606,8 @@ func TestRepositoryFilesAreNotServed(t *testing.T) {
 		{"/vendor/composer/installed.json", `"packages"`},
 		{"/phpunit.xml", "<phpunit"},
 		{"/tests/General/MainTest.php", "MainTest"},
+		{"/go.mod", "module "},
+		{"/main.go", "package main"},
 	}
 	for _, file := range repoFiles {
 		t.Run(strings.TrimPrefix(file.path, "/"), func(t *testing.T) {
