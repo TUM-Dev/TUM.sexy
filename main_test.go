@@ -35,7 +35,7 @@ func TestFrontPageRenders(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("GET tum.sexy/: got status %d, want %d", rec.Code, http.StatusOK)
 	}
-	if link := `<a href="https://hunger.tum.sexy">`; !strings.Contains(rec.Body.String(), link) {
+	if link := `href="https://hunger.tum.sexy"`; !strings.Contains(rec.Body.String(), link) {
 		t.Errorf("GET tum.sexy/: got no %s", link)
 	}
 }

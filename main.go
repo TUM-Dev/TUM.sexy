@@ -21,7 +21,7 @@ import (
 )
 
 var (
-	//go:embed css img js pret favicon.png opensearchdescription.xml
+	//go:embed css fonts img js pret favicon.png opensearchdescription.xml
 	public embed.FS
 	//go:embed tpl
 	templates embed.FS
@@ -76,31 +76,34 @@ func checkHealth(addr string) error {
 	return nil
 }
 
-// site serves pages rendered at startup.
+// site serves pages rendered at startup, one set per language.
 type site struct {
-	front, cats, eduroam []byte
+	pages map[string]pages
 	// modTime is the startup time; embedded files have none.
 	modTime time.Time
 }
 
-func newSite() *site {
-	sections := redirect.Sections()
-	type startPage struct {
-		Sections []redirect.Section
-		Cats     bool
-	}
-	return &site{
-		front:   mustRender("start.html", startPage{sections, false}),
-		cats:    mustRender("start.html", startPage{sections, true}),
-		eduroam: mustRender("eduroam.html", nil),
-		modTime: time.Now(),
-	}
+type pages struct {
+	front, cats, eduroam []byte
 }
 
-func mustRender(page string, data any) []byte {
-	t := template.Must(template.ParseFS(templates, "tpl/layout.html", "tpl/"+page))
+func newSite() *site {
+	sections := redirect.Sections()
+	s := &site{pages: make(map[string]pages), modTime: time.Now()}
+	for _, lang := range languages {
+		s.pages[lang] = pages{
+			front:   mustRender(lang, "start.html", newFrontPage(sections, false)),
+			cats:    mustRender(lang, "start.html", newFrontPage(sections, true)),
+			eduroam: mustRender(lang, "eduroam.html", nil),
+		}
+	}
+	return s
+}
+
+func mustRender(lang, page string, data any) []byte {
+	t := template.Must(template.New(page).Funcs(funcs(lang)).ParseFS(templates, "tpl/layout.html", "tpl/icons.html", "tpl/"+page))
 	var b bytes.Buffer
-	if err := t.Execute(&b, data); err != nil {
+	if err := t.ExecuteTemplate(&b, "layout.html", data); err != nil {
 		panic(err)
 	}
 	return b.Bytes()
@@ -113,15 +116,16 @@ func (s *site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	apex := host == "tum.sexy" || host == "www.tum.sexy"
 	switch {
 	case p == "/index.php" || apex && p == "/":
+		pg := s.pages[pickLanguage(w, r)]
 		if q := r.URL.Query(); q.Has("cats") && q.Get("cats") != "0" {
-			writePage(w, s.cats)
+			writePage(w, pg.cats)
 		} else {
-			writePage(w, s.front)
+			writePage(w, pg.front)
 		}
 	case apex && p == "/cats":
-		writePage(w, s.cats)
+		writePage(w, s.pages[pickLanguage(w, r)].cats)
 	case p == "/eduroam.php":
-		writePage(w, s.eduroam)
+		writePage(w, s.pages[pickLanguage(w, r)].eduroam)
 	case isFile(p):
 		s.serveFile(w, r, p)
 	case !apex:

@@ -30,12 +30,12 @@ func Serve(w http.ResponseWriter, r *http.Request) {
 		json.NewEncoder(w).Encode(routes)
 		return
 	}
-	http.Redirect(w, r, target(sub), http.StatusFound)
+	http.Redirect(w, r, Target(sub), http.StatusFound)
 }
 
-// target returns where sub.tum.sexy redirects. Synonyms resolve to their route, an m prefix picks
+// Target returns where sub.tum.sexy redirects. Synonyms resolve to their route, an m prefix picks
 // the Moodle course, and unknown subdomains go to the front page.
-func target(sub string) string {
+func Target(sub string) string {
 	moodle := false
 	if name, ok := synonyms[sub]; ok {
 		sub = name
@@ -74,7 +74,7 @@ func Sections() []Section {
 	for _, g := range groups {
 		sec := Section{Name: g.name}
 		for _, sub := range g.subs {
-			sec.Entries = append(sec.Entries, Entry{sub, routes[sub].Description})
+			sec.Entries = append(sec.Entries, Entry{sub, description(sub)})
 			listed[sub] = true
 		}
 		list = append(list, sec)
@@ -86,4 +86,12 @@ func Sections() []Section {
 		}
 	}
 	return append(list, others)
+}
+
+// description returns sub's description; a synonym listed in a group has none of its own, so it borrows its route's.
+func description(sub string) string {
+	if name, ok := synonyms[sub]; ok {
+		return routes[name].Description
+	}
+	return routes[sub].Description
 }
