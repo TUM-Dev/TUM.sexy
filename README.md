@@ -23,6 +23,15 @@ Take a look at the [redirect/](https://github.com/TUM-Dev/TUM.sexy/tree/master/r
 
 You can also take a look at the [good first issue](https://github.com/TUM-Dev/TUM.sexy/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) label to identify good issues to start with.
 
+### Tests
+
+`e2e/` holds black-box HTTP tests that run against any running instance of the site:
+
+```sh
+docker build -t tumsexy . && docker run -d -p 127.0.0.1:8080:80 tumsexy
+cd e2e && E2E_BASE_URL=http://127.0.0.1:8080 go test -v -skip TestRepositoryFilesAreNotServed ./...
+```
+
 ### Contributors
 
 [![](https://contrib.rocks/image?repo=TUM-Dev/TUM.sexy)](https://github.com/TUM-Dev/TUM.sexy/graphs/contributors)
