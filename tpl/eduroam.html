@@ -1,10 +1,10 @@
-{{define "title"}}{{t "title.eduroam"}}{{end}}
+{{define "title"}}Configure eduroam Wifi{{end}}
 
 {{define "hero"}}
 <div class="hero-body">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">tum.sexy</a> <span aria-hidden="true">/</span> eduroam</nav>
-    <h1 class="hero-title">{{t "edu.title"}}</h1>
-    <p class="hero-lede">{{t "edu.lede"}}</p>
+    <h1 class="hero-title">How to configure your eduroam securely</h1>
+    <p class="hero-lede">Set up wrongly, eduroam lets third parties read your TUM password in plain text.</p>
 </div>
 {{end}}
 
@@ -12,21 +12,21 @@
 <main class="wrap" id="main">
 <div class="edu">
     <section>
-        <h2>{{t "edu.app.title"}}</h2>
-        <p>{{th "edu.app.text"}}</p>
+        <h2>iOS, macOS, Windows and Linux</h2>
+        <p>Use the automatic setup in the <a href="http://app.tum.sexy">TUM Campus App</a>. It installs a profile that checks the server certificate for you. This is the easiest way.</p>
     </section>
     <section>
-        <h2>{{t "edu.android.title"}}</h2>
-        <p>{{th "edu.android.text"}}</p>
+        <h2>Android</h2>
+        <p>The built-in setup is secure without extra tools. Follow the <a href="https://doku.lrz.de/pages/viewpage.action?pageId=39093089">LRZ setup instructions</a> step by step.</p>
     </section>
     <section>
-        <h2>{{t "edu.cat.title"}}</h2>
-        <p>{{th "edu.cat.text"}}</p>
+        <h2>No app? Use eduroam CAT</h2>
+        <p>Download the TUM profile from <a href="https://cat.eduroam.org/">eduroam CAT</a> and install it. Don’t join eduroam by just typing your username and password.</p>
     </section>
     <section>
-        <h2>{{t "edu.why.title"}}</h2>
-        <p>{{t "edu.why.text"}}</p>
-        <p><a href="https://doku.lrz.de/display/PUBLIC/eduroam">{{t "edu.lrz"}}</a></p>
+        <h2>Why bother?</h2>
+        <p>Without the right profile, your device doesn’t check who it is talking to. Anyone can open a fake “eduroam” hotspot, and your device will hand over your login.</p>
+        <p><a href="https://doku.lrz.de/display/PUBLIC/eduroam">LRZ: eduroam and CAT profile download</a></p>
     </section>
 </div>
 </main>

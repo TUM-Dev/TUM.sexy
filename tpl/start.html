@@ -1,39 +1,27 @@
 {{define "brand"}}<h1 class="wordmark wordmark-big">TUM<span>.sexy</span></h1>{{end}}
-{{define "nav-cats"}}{{if not .Cats}}<a class="topnav-link hide-sm" href="/cats">{{t "footer.cats"}}</a>{{end}}{{end}}
+{{define "nav-cats"}}{{if not .Cats}}<a class="topnav-link hide-sm" href="/cats">Gimme' cats!</a>{{end}}{{end}}
 
 {{define "hero"}}
 <div class="hero-body">
-    <p class="hero-lede">{{t "hero.lede"}}</p>
-    {{with .Example}}<p class="redirect-demo" role="img" aria-label="{{t "hero.example.label" .Sub .Target}}"><s class="demo-long">{{.Target}}</s> <span class="demo-short">{{.Sub}}<span>.tum.sexy</span></span></p>{{end}}
+    <p class="hero-lede">Short links to TUM courses and services, run by students.</p>
     <div class="search" role="search">
         {{template "icon-search"}}
-        <input type="search" id="searchbox" placeholder="{{t "search.placeholder"}}" aria-label="{{t "search.label"}}" aria-describedby="search-status" autocomplete="off" spellcheck="false" enterkeyhint="go">
-        <button class="search-clear" type="button" id="search-clear" aria-label="{{t "search.clear"}}" hidden>{{template "icon-close"}}</button>
+        <input type="search" id="searchbox" placeholder="Search courses and tools" aria-label="Search links" aria-describedby="search-status" autocomplete="off" spellcheck="false" enterkeyhint="go">
+        <button class="search-clear" type="button" id="search-clear" aria-label="Clear search" hidden>{{template "icon-close"}}</button>
     </div>
 </div>
 {{end}}
 
 {{define "content"}}
-<div class="wrap layout">
-<nav class="jump" id="jump" aria-label="{{t "jump.label"}}">
-    <div class="jump-inner">
-        {{if .Short}}<a class="jump-link" href="#semesters">{{t "jump.semesters"}}<span class="jump-count">{{.ShortLinks}}</span></a>{{end}}
-        {{range .Long}}<a class="jump-link" href="#{{.ID}}">{{section .Name}}<span class="jump-count">{{len .Entries}}</span></a>{{end}}
-        {{with .Others}}<a class="jump-link" href="#othersSection">{{section "Others"}}<span class="jump-count">{{len .Entries}}</span></a>{{end}}
-        <a class="jump-link" href="#tools">{{t "tools.title"}}<span class="jump-count">{{len .Tools}}</span></a>
-    </div>
-    <p class="pin-hint" id="pin-hint">{{t "pin.hint.before"}} {{template "icon-pin"}} {{t "pin.hint.after"}}</p>
-</nav>
-
-<main id="main">
+<main class="wrap" id="main">
     <p class="search-status" id="search-status" role="status"></p>
 
     <section class="card group wide pinned-card" id="pinned" aria-labelledby="pinned-title" hidden>
-        <div class="group-head"><h2 class="group-title" id="pinned-title">{{t "pinned.title"}}</h2><span class="count" id="pin-count"></span><span class="summary-hint">{{t "pinned.hint"}}</span></div>
+        <div class="group-head"><h2 class="group-title" id="pinned-title">Pinned</h2><span class="count" id="pin-count"></span><span class="summary-hint">Saved in this browser</span></div>
         <ul class="rows" id="pins"></ul>
     </section>
     {{if .Short}}
-    <section class="card semesters" id="semesters" aria-label="{{t "semesters.label"}}">
+    <section class="card semesters" id="semesters" aria-label="Courses by semester">
         {{range .Short}}
         <div class="group" id="{{.ID}}">
             {{template "group-head" .}}
@@ -50,36 +38,35 @@
     </section>
     {{end}}
 
-    {{with .Others}}
-    <details class="card group wide others" id="othersSection">
-        <summary>{{template "group-head" .}}<span class="summary-hint">{{t "others.hint"}}</span></summary>
-        {{template "rows" .Entries}}
-    </details>
-    {{end}}
-
     <div class="no-results" id="no-results" hidden>
-        <h2>{{t "noresults.before"}}<span id="no-results-query"></span>{{t "noresults.after"}}</h2>
-        <p>{{th "noresults.text"}}</p>
+        <h2>Nothing matches “<span id="no-results-query"></span>”</h2>
+        <p>Try the course’s short name or a word from its title. Still missing? <a href="https://github.com/TUM-Dev/TUM.sexy/tree/master/redirect">Add it on GitHub</a>.</p>
     </div>
 
     <section class="card tools" id="tools" aria-labelledby="tools-title">
-        <div class="group-head"><h2 class="group-title" id="tools-title">{{t "tools.title"}}</h2><span class="count" id="tools-count">{{len .Tools}}</span></div>
+        <div class="group-head"><h2 class="group-title" id="tools-title">Student projects</h2><span class="count" id="tools-count">{{len .Tools}}</span></div>
         <ul class="tool-list">
             {{range .Tools}}
-            <li class="tool-item"><a class="tool" href="{{.URL}}"><span class="tool-name">{{t (print "tool." .Key ".name")}}</span><span class="tool-desc">{{t (print "tool." .Key ".desc")}}</span><span class="tool-url">{{.Label}}</span></a></li>
+            <li class="tool-item"><a class="tool" href="{{.URL}}"><span class="tool-name">{{.Name}}</span><span class="tool-desc">{{.Desc}}</span><span class="tool-url">{{.Label}}</span></a></li>
             {{end}}
         </ul>
     </section>
 
-    <p class="contribute">{{th "contribute.text"}}</p>
+    {{with .Others}}
+    <details class="card group wide others" id="othersSection">
+        <summary>{{template "group-head" .}}<span class="summary-hint">Older courses and rarely used links</span></summary>
+        {{template "rows" .Entries}}
+    </details>
+    {{end}}
+
+    <p class="contribute">Missing a link? Every link here is one line in <code>redirect/routes.go</code>, so <a href="https://github.com/TUM-Dev/TUM.sexy/tree/master/redirect">add yours in a pull request</a>.</p>
 </main>
-</div>
 
-<div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button type="button" id="toast-undo">{{t "toast.undo"}}</button></div>
+<div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button type="button" id="toast-undo">Undo</button></div>
 
-<script src="/js/pins.js"></script>
-<script src="/js/search.js"></script>
-{{if .Cats}}<script async defer src="/js/cats.js"></script>{{end}}
+<script src="{{asset "/js/pins.js"}}"></script>
+<script src="{{asset "/js/search.js"}}"></script>
+{{if .Cats}}<script src="{{asset "/js/cats.js"}}"></script>{{end}}
 {{end}}
 
 {{define "group-head"}}
@@ -90,10 +77,10 @@
 <ul class="rows">
     {{range .}}<li class="row" data-sub="{{.Sub}}" data-name="{{.Description}}">
         <a class="row-link" href="https://{{.Sub}}.tum.sexy"><span class="slug">{{.Sub}}<span class="tld">.tum.sexy</span></span><span class="desc" title="{{.Description}}">{{.Description}}</span></a>
-        <button class="pin-btn" type="button" aria-pressed="false" aria-label="{{t "pin.label" .Sub}}" title="{{t "pin.tooltip"}}">{{template "icon-pin"}}</button>
+        <button class="pin-btn" type="button" aria-pressed="false" aria-label="Pin {{.Sub}}.tum.sexy" title="Pin to the top">{{template "icon-pin"}}</button>
     </li>
     {{end}}
 </ul>
 {{end}}
 
-{{define "footer-extra"}}{{if not .Cats}}<a href="/cats">{{t "footer.cats"}}</a>{{end}}{{end}}
+{{define "footer-extra"}}{{if not .Cats}}<a href="/cats">Gimme' cats!</a>{{end}}{{end}}

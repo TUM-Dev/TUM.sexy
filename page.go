@@ -11,52 +11,39 @@ const shortGroup = 12
 
 // frontPage is the data start.html renders.
 type frontPage struct {
-	Short      []group // small sections, shown as cards side by side
-	Long       []group // long sections, shown full width
-	Others     group   // routes in no section, collapsed until searched
-	Links      int
-	Example    example // shown in the hero to explain what a short link does
-	Tools      []tool
-	Cats       bool
-	ShortLinks int // links in Short, for the section index
+	Short  []group // small sections, shown as cards side by side
+	Long   []group // long sections, shown full width
+	Others group   // routes in no section, collapsed until searched
+	Tools  []tool
+	Cats   bool
 }
 
-// group is a section with the anchor id its heading and the jump bar link use.
+// group is a section with the anchor id of its heading.
 type group struct {
 	redirect.Section
 	ID string
 }
 
-// example is a short link and the long URL it saves you from typing.
-type example struct {
-	Sub, Target string
-}
-
-// exampleSub is the route the hero uses as an example; its target is a long Moodle URL.
-const exampleSub = "ds"
-
-// tool is a project linked from the tools grid. Its name and description are the messages tool.Key.name and tool.Key.desc.
+// tool is a project linked from the tools grid.
 type tool struct {
-	Key, URL, Label string
+	Name, Desc, URL, Label string
 }
 
 var tools = []tool{
-	{"cal", "https://cal.tum.app/", "cal.tum.app"},
-	{"menu", "https://hunger.tum.sexy", "hunger.tum.sexy"},
-	{"rooms", "https://rooms.tum.sexy", "rooms.tum.sexy"},
-	{"eduroam", "/eduroam.php", "eduroam.tum.sexy"},
-	{"scraper", "https://github.com/Valentin-Metz/tum_video_scraper", "github.com"},
-	{"artemis", "https://github.com/hruzgar/artemis-dl", "github.com"},
-	{"ersti", "https://docs.google.com/document/d/1eW6DmvvKoolAWRMp6P3tMts-XWSb263Ap97LyRQ5Wno/edit?usp=sharing", "docs.google.com"},
-	{"pret", "/pret/", "tum.sexy/pret"},
+	{"Calendar Proxy", "Cleans up the TUMonline iCal feed: “Tutorübung” becomes “TÜ”, and locations work in map apps.", "https://cal.tum.app/", "cal.tum.app"},
+	{"TUM.Menu", "Today’s Mensa menus (Speiseplan).", "https://hunger.tum.sexy", "hunger.tum.sexy"},
+	{"MI Raumbelegungen", "Room bookings in the MI building.", "https://rooms.tum.sexy", "rooms.tum.sexy"},
+	{"eduroam setup", "Set up the campus Wi-Fi without leaking your password.", "/eduroam.php", "eduroam.tum.sexy"},
+	{"TUM Video Scraper", "Download and jump-cut lectures from live.rbg.tum.de and Panopto.", "https://github.com/Valentin-Metz/tum_video_scraper", "github.com"},
+	{"artemis-dl", "Download your Artemis programming exercises in one go.", "https://github.com/hruzgar/artemis-dl", "github.com"},
+	{"Ersti Tipps", "Tips for your first semester, collected by students.", "https://docs.google.com/document/d/1eW6DmvvKoolAWRMp6P3tMts-XWSb263Ap97LyRQ5Wno/edit?usp=sharing", "docs.google.com"},
+	{"Sexi Pretschi", "The tum.sexy mini game. For the break between lectures.", "/pret/", "tum.sexy/pret"},
 }
 
 // newFrontPage sorts the sections into the page's layout. Empty sections are left out.
 func newFrontPage(sections []redirect.Section, cats bool) frontPage {
 	p := frontPage{Tools: tools, Cats: cats}
-	p.Example = example{exampleSub, strings.TrimPrefix(redirect.Target(exampleSub), "https://")}
 	for _, s := range sections {
-		p.Links += len(s.Entries)
 		g := group{s, anchor(s.Name)}
 		switch {
 		case len(s.Entries) == 0:
@@ -64,7 +51,6 @@ func newFrontPage(sections []redirect.Section, cats bool) frontPage {
 			p.Others = g
 		case len(s.Entries) <= shortGroup:
 			p.Short = append(p.Short, g)
-			p.ShortLinks += len(s.Entries)
 		default:
 			p.Long = append(p.Long, g)
 		}

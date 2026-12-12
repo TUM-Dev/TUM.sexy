@@ -324,7 +324,7 @@ func TestFrontPageLoadsStylesAndScripts(t *testing.T) {
 	page := getPage(t, "tum.sexy", "/")
 
 	for _, ref := range []string{
-		`href="/css/site.css"`, `src="/js/pins.js"`, `src="/js/search.js"`, `src="/js/theme.js"`, `src="/js/i18n.js"`,
+		`href="/css/site.css?v=`, `src="/js/pins.js?v=`, `src="/js/search.js?v=`, `src="/js/theme.js?v=`,
 		`href="/favicon.png"`, `href="/opensearchdescription.xml"`,
 	} {
 		if !strings.Contains(page, ref) {
@@ -442,7 +442,7 @@ func TestFrontPageOffersCatsWithoutLoadingThem(t *testing.T) {
 func TestCatsPathLoadsCats(t *testing.T) {
 	page := getPage(t, "tum.sexy", "/cats")
 
-	if !strings.Contains(page, `src="/js/cats.js"`) {
+	if !strings.Contains(page, `src="/js/cats.js?v=`) {
 		t.Error("GET tum.sexy/cats does not load /js/cats.js")
 	}
 	if strings.Contains(page, `href="/cats"`) {
@@ -453,7 +453,7 @@ func TestCatsPathLoadsCats(t *testing.T) {
 func TestCatsQueryParameterLoadsCats(t *testing.T) {
 	page := getPage(t, "tum.sexy", "/?cats=1")
 
-	if !strings.Contains(page, `src="/js/cats.js"`) {
+	if !strings.Contains(page, `src="/js/cats.js?v=`) {
 		t.Error("GET tum.sexy/?cats=1 does not load /js/cats.js")
 	}
 }
@@ -496,7 +496,6 @@ func TestAssetsAreServedUnchanged(t *testing.T) {
 		{"/js/pins.js", "javascript"},
 		{"/js/search.js", "javascript"},
 		{"/js/theme.js", "javascript"},
-		{"/js/i18n.js", "javascript"},
 		{"/img/clear-material.svg", "image/svg+xml"},
 		{"/img/pin-material.svg", "image/svg+xml"},
 		{"/favicon.png", "image/png"},

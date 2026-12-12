@@ -4,7 +4,6 @@
     const list = document.getElementById("pins");
     if (!list) return;
     const card = document.getElementById("pinned");
-    const hint = document.getElementById("pin-hint");
     const count = document.getElementById("pin-count");
     const toast = document.getElementById("toast");
     const KEY = "pins";
@@ -26,13 +25,12 @@
             return row;
         }));
         card.hidden = shown.length === 0;
-        hint.hidden = shown.length > 0;
         count.textContent = shown.length;
         document.querySelectorAll(".row").forEach(function (row) {
             const pinned = isPinned(row.dataset.sub);
             const button = row.querySelector(".pin-btn");
             button.setAttribute("aria-pressed", pinned);
-            button.setAttribute("aria-label", t(pinned ? "unpin" : "pin", { sub: row.dataset.sub }));
+            button.setAttribute("aria-label", (pinned ? "Unpin " : "Pin ") + row.dataset.sub + ".tum.sexy");
         });
     }
 
@@ -59,10 +57,10 @@
         const before = pins;
         if (isPinned(sub)) {
             save(pins.filter(p => p.l !== sub));
-            notify(t("unpinned", { sub }), before);
+            notify("Unpinned " + sub + ".tum.sexy", before);
         } else {
             save(pins.concat({ n: row.dataset.name, l: sub }));
-            notify(t("pinned", { sub }), before);
+            notify("Pinned " + sub + ".tum.sexy to the top", before);
         }
     });
     window.addEventListener("storage", function (e) { if (e.key === KEY) { pins = load(); render(); } });
