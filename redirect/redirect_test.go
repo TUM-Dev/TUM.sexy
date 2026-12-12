@@ -8,26 +8,59 @@ import (
 	"testing"
 )
 
-func TestTarget(t *testing.T) {
-	tests := []struct{ sub, want string }{
-		{"hunger", "https://menu.tum.sexy/"},
-		{"kjhdsfjkdfsgkjldsfgkjl", "https://tum.sexy/"},
-		{"mgbs", "https://www.moodle.tum.de/course/view.php?id=111344"},
-		{"theo", "https://www14.in.tum.de/lehre/2025SS/theo/index.html.en"},
-		{"aso", "https://www.moodle.tum.de/course/view.php?id=104822"},
-		{"mhunger", "https://menu.tum.sexy/"},
-		{"ml", "https://www.moodle.tum.de/course/view.php?id=68785"},
-		{"mbs", "https://www.moodle.tum.de/course/view.php?id=111344"},
-		{"a", "https://artemis.tum.de"},
-		{"", "https://tum.sexy/"},
+func expectTarget(t *testing.T, sub, want string) {
+	t.Helper()
+	if got := target(sub); got != want {
+		t.Errorf("target(%q)\n got: %s\nwant: %s", sub, got, want)
 	}
-	for _, tt := range tests {
-		t.Run(tt.sub, func(t *testing.T) {
-			if got := target(tt.sub); got != tt.want {
-				t.Errorf("target(%q) = %q, want %q", tt.sub, got, tt.want)
-			}
-		})
-	}
+}
+
+func TestRouteRedirectsToTarget(t *testing.T) {
+	// Example: hunger has a target and no moodle_id.
+	expectTarget(t, "hunger", "https://menu.tum.sexy/")
+}
+
+func TestRouteWithTargetAndMoodleIDRedirectsToTarget(t *testing.T) {
+	// Example: theo has both a target and a moodle_id.
+	expectTarget(t, "theo", "https://www14.in.tum.de/lehre/2025SS/theo/index.html.en")
+}
+
+func TestRouteWithOnlyMoodleIDRedirectsToMoodleCourse(t *testing.T) {
+	// Example: aso has a moodle_id and no target.
+	expectTarget(t, "aso", "https://www.moodle.tum.de/course/view.php?id=104822")
+}
+
+func TestSynonymRedirectsLikeItsRoute(t *testing.T) {
+	// Example: a is a synonym for artemis.
+	expectTarget(t, "a", "https://artemis.tum.de")
+}
+
+func TestMPrefixRedirectsToMoodleCourse(t *testing.T) {
+	// Example: gbs has both a target and a moodle_id.
+	expectTarget(t, "mgbs", "https://www.moodle.tum.de/course/view.php?id=111344")
+}
+
+func TestMPrefixOnSynonymRedirectsToMoodleCourseOfItsRoute(t *testing.T) {
+	// Example: bs is a synonym for gbs.
+	expectTarget(t, "mbs", "https://www.moodle.tum.de/course/view.php?id=111344")
+}
+
+func TestMPrefixOnRouteWithoutMoodleIDFallsBackToTarget(t *testing.T) {
+	// Example: hunger has a target and no moodle_id.
+	expectTarget(t, "mhunger", "https://menu.tum.sexy/")
+}
+
+func TestRouteStartingWithMIsNotReadAsMPrefix(t *testing.T) {
+	// Example: ml is a route; l (a synonym for live) must not win.
+	expectTarget(t, "ml", "https://www.moodle.tum.de/course/view.php?id=68785")
+}
+
+func TestUnknownSubdomainRedirectsToFrontPage(t *testing.T) {
+	expectTarget(t, "kjhdsfjkdfsgkjldsfgkjl", "https://tum.sexy/")
+}
+
+func TestEmptySubdomainRedirectsToFrontPage(t *testing.T) {
+	expectTarget(t, "", "https://tum.sexy/")
 }
 
 func TestGroupsNameRoutesOrSynonyms(t *testing.T) {

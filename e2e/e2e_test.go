@@ -518,7 +518,7 @@ func TestAssetsAreServedUnchanged(t *testing.T) {
 	}
 }
 
-// Mirrors the docker-compose healthcheck: `wget --spider` sends HEAD to localhost.
+// Mirrors `tumsexy -healthcheck`, which Docker runs in the container: HEAD to localhost.
 func TestHealthcheckRequestSucceeds(t *testing.T) {
 	res := request(t, http.MethodHead, "localhost:80", "/img/pin-material.svg")
 

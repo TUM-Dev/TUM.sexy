@@ -5,11 +5,13 @@ import (
 	"bytes"
 	"embed"
 	"flag"
+	"fmt"
 	"html/template"
 	"io"
 	"io/fs"
 	"log"
 	"mime"
+	"net"
 	"net/http"
 	"strings"
 	"time"
@@ -27,8 +29,15 @@ var (
 
 func main() {
 	addr := flag.String("addr", ":80", "address to listen on")
+	healthcheck := flag.Bool("healthcheck", false, "check that the server on -addr responds, then exit")
 	flag.Parse()
-	// alpine has no /etc/mime.types.
+	if *healthcheck {
+		if err := checkHealth(*addr); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
+	// scratch has no /etc/mime.types.
 	for ext, typ := range map[string]string{".ogg": "audio/ogg", ".mp3": "audio/mpeg"} {
 		if err := mime.AddExtensionType(ext, typ); err != nil {
 			log.Fatal(err)
@@ -42,6 +51,29 @@ func main() {
 		IdleTimeout:       2 * time.Minute,
 	}
 	log.Fatal(srv.ListenAndServe())
+}
+
+// checkHealth asks the server listening on addr for a file. The image has no shell or wget, so Docker's
+// HEALTHCHECK runs this.
+func checkHealth(addr string) error {
+	host, port, err := net.SplitHostPort(addr)
+	if err != nil {
+		return err
+	}
+	if host == "" {
+		host = "localhost"
+	}
+	url := "http://" + net.JoinHostPort(host, port) + "/img/pin-material.svg"
+	client := http.Client{Timeout: 5 * time.Second}
+	res, err := client.Head(url)
+	if err != nil {
+		return err
+	}
+	res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		return fmt.Errorf("HEAD %s: %s", url, res.Status)
+	}
+	return nil
 }
 
 // site serves pages rendered at startup.
