@@ -50,7 +50,7 @@ html { -webkit-text-size-adjust: 100%; scroll-padding-top: 16px; }
 @media (max-width: 899px) { html { scroll-padding-top: 66px; } }
 body {
     margin: 0;
-    background: var(--bg);
+    background-color: var(--bg);
     color: var(--text);
     font: 400 15px/1.5 var(--font-body);
     -webkit-font-smoothing: antialiased;
@@ -233,6 +233,13 @@ mark { background: var(--mark); color: inherit; border-radius: 1px; }
 .edu section:first-child { margin-top: 0; }
 .edu h2 { font-size: 18px; padding-bottom: 6px; border-bottom: 1.5px solid var(--rule); }
 .edu p { margin-top: 10px; color: var(--text-2); }
+
+/* Cats mode: the cat fills the page, the content sits on a panel so it stays readable. */
+body.cats { background-size: cover; background-position: center; background-attachment: fixed; }
+body.cats .site-header, body.cats .hero, body.cats .layout, body.cats .site-footer { width: 100%; max-width: 1120px; margin: 0 auto; background: var(--bg); }
+body.cats .layout { padding-bottom: 24px; }
+body.cats .site-footer { margin-bottom: 40px; }
+@media (max-width: 1180px) { body.cats { padding: 0 14px; } }
 
 /* Footer */
 .site-footer { background: var(--surface); padding: 24px 0 32px; color: var(--muted); font-size: 14px; }
