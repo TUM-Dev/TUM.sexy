@@ -1,22 +1,12 @@
-FROM composer:2.11.3 as composer
+FROM golang:1.26-alpine AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 go build -trimpath -o /tumsexy .
 
-WORKDIR /app
-COPY ./composer.json /app
-COPY ./composer.lock /app
-
-RUN composer install --no-dev
-
-FROM php:8.6.0-apache
-RUN apt update\
- && apt install wget\
- && rm -rf /var/lib/apt/lists/*
-RUN apt update\
- && apt install -y libonig-dev\
- && docker-php-ext-install mbstring\
- && rm -rf /var/lib/apt/lists/*
-RUN a2enmod rewrite
-
-WORKDIR /var/www/html/
-COPY ./ /var/www/html/
-RUN mkdir -p ./tmp/compile/ && chmod -R 777 ./tmp/compile/
-COPY --from=composer /app/vendor ./vendor
+FROM scratch
+COPY --from=build /tumsexy /tumsexy
+EXPOSE 80
+HEALTHCHECK --start-period=10s --retries=5 CMD ["/tumsexy", "-healthcheck"]
+ENTRYPOINT ["/tumsexy"]
