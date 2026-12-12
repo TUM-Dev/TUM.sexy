@@ -1,123 +1,86 @@
-{{define "content"}}
-<div class="row" id="header-row">
-    <h1 id="sexy-name">TUM<strong>.sexy</strong></h1>
-    <div id="github-star-container">
-        <a class="github-button" href="https://github.com/TUM-Dev/TUM.sexy/" data-icon="octicon-star" data-style="mega" data-count-href="/TUM-Dev/TUM.sexy/stargazers"
-           data-count-api="/repos/TUM-Dev/TUM.sexy#stargazers_count" data-count-aria-label="# stargazers on GitHub" aria-label="Star TUM-Dev/TUM.sexy on GitHub">Star</a>
+{{define "brand"}}<h1 class="wordmark wordmark-big">TUM<span>.sexy</span></h1>{{end}}
+{{define "nav-cats"}}{{if not .Cats}}<a class="topnav-link hide-sm" href="/cats">Gimme' cats!</a>{{end}}{{end}}
+
+{{define "hero"}}
+<div class="hero-body">
+    <p class="hero-lede">Short links to TUM courses and services, run by students.</p>
+    <div class="search" role="search">
+        {{template "icon-search"}}
+        <input type="search" id="searchbox" placeholder="Search courses and tools" aria-label="Search links" aria-describedby="search-status" autocomplete="off" spellcheck="false" enterkeyhint="go">
+        <button class="search-clear" type="button" id="search-clear" aria-label="Clear search" hidden>{{template "icon-close"}}</button>
     </div>
 </div>
-<span id="searchbox-wrapper"><input type="text" id="searchbox" placeholder="Search"/></span>
-<main id="main">
-    <div class="row" style="margin-top:10%">
-        <div class="twelve column">
-            <div class="section-header">
-                <h3 data-ss-nofilter>Pinned</h3>
-                <p data-ss-nofilter>Pin your favourite links here for quick access!</p>
-            </div>
-            <div class="column pincontainer" id="pins"></div>
+{{end}}
+
+{{define "content"}}
+<main class="wrap" id="main">
+    <p class="search-status" id="search-status" role="status"></p>
+
+    <section class="card group wide pinned-card" id="pinned" aria-labelledby="pinned-title" hidden>
+        <div class="group-head"><h2 class="group-title" id="pinned-title">Pinned</h2><span class="count" id="pin-count"></span><span class="summary-hint">Saved in this browser</span></div>
+        <ul class="rows" id="pins"></ul>
+    </section>
+    {{if .Short}}
+    <section class="card semesters" id="semesters" aria-label="Courses by semester">
+        {{range .Short}}
+        <div class="group" id="{{.ID}}">
+            {{template "group-head" .}}
+            {{template "rows" .Entries}}
         </div>
+        {{end}}
+    </section>
+    {{end}}
+
+    {{range .Long}}
+    <section class="card group wide" id="{{.ID}}">
+        {{template "group-head" .}}
+        {{template "rows" .Entries}}
+    </section>
+    {{end}}
+
+    <div class="no-results" id="no-results" hidden>
+        <h2>Nothing matches “<span id="no-results-query"></span>”</h2>
+        <p>Try the course’s short name or a word from its title. Still missing? <a href="https://github.com/TUM-Dev/TUM.sexy/tree/master/redirect">Add it on GitHub</a>.</p>
     </div>
 
-    <div class="row">
-        <div class="twelve column">
-            <div class="section-header">
-                <h3 data-ss-nofilter>Redirects</h3>
-                <p data-ss-nofilter>
-                    No need for remembering long and ugly urls or bookmarks &ndash; Just use these redirects!
-                </p>
-            </div>
+    <section class="card tools" id="tools" aria-labelledby="tools-title">
+        <div class="group-head"><h2 class="group-title" id="tools-title">Student projects</h2><span class="count" id="tools-count">{{len .Tools}}</span></div>
+        <ul class="tool-list">
+            {{range .Tools}}
+            <li class="tool-item"><a class="tool" href="{{.URL}}"><span class="tool-name">{{.Name}}</span><span class="tool-desc">{{.Desc}}</span><span class="tool-url">{{.Label}}</span></a></li>
+            {{end}}
+        </ul>
+    </section>
 
-            <div class="row">
-                    {{range $i, $_ := .Sections}}
-                        {{if $i}}</div>{{end}}<div class="one-half column semester"{{if eq .Name "Others"}} id="othersSection"{{end}} data-ss-forceadditional="{{.Name}}">
-                        <h4>{{.Name}}</h4>
-                        {{range .Entries}}
-                            <li>{{.Description}} — <a href="https://{{.Sub}}.tum.sexy">{{.Sub}}.tum.sexy</a>
-                                <img class="pin" src="img/pin-material.svg" alt="pin" onclick="addPin(this)">
-                            </li>
-                        {{end}}
-                    {{end}}
-            </div>
-        </div>
-    </div>
-    <div class="row" style="margin-top:10%">
-        <div class="one-half column subsection">
-            <h3>About</h3>
-            <ul>
-                <li>If you want to <strong>update or add redirects</strong>, take a look at the instructions on the <a href="https://github.com/TUM-Dev/TUM.sexy/tree/master/redirect" target="_blank">Github
-                        Repo!</a></li>
-                <li>You have an idea for how to improve this site? Feel free to <strong>contribute</strong> on our <a href="https://github.com/TUM-Dev/TUM.sexy" target="_blank">GitHub Page</a>!</li>
-            </ul>
-        </div>
-        <div class="one-half column subsection">
-            <h3>Projects / Links</h3>
-            <ul>
-                <li><a href="https://cal.tum.app/">Calendar Proxy</a>
-                    <ul>
-                        <li>Nice and easy proxy to remove some clutter from the TUM online iCal export. E.g.: replaces 'Tutorübung' with 'TÜ' and Google Now readable locations</li>
-                    </ul>
-                </li>
-                <li><a href="https://github.com/Valentin-Metz/tum_video_scraper">TUM Video Scraper</a>
-                    <ul>
-                        <li>Download and jumpcut lecture videos from https://live.rbg.tum.de/ and https://tum.cloud.panopto.eu/</li>
-                    </ul>
-                </li>
-				<li><a href="https://github.com/hruzgar/artemis-dl">artemis-dl</a>
-					<ul>
-						<li>Application to download your exercises from Artemis (Programming exercises platform from TUM-Students) seamlessly!</li>
-					</ul>
-				</li>
-                <li>TUM.Menu “Speiseplan” — <a href="https://hunger.tum.sexy">hunger.tum.sexy</a></li>
-                <li>MI Raumbelegungen — <a href="https://rooms.tum.sexy">rooms.tum.sexy</a></li>
-                <li>HowTo: Configure eduroam securely - <a href="https://eduroam.tum.sexy">eduroam.tum.sexy</a></li>
-                <li><a href="https://tum.sexy/pret">Sexi Pretschi Game</a></li>
-                <li><a href="https://docs.google.com/document/d/1eW6DmvvKoolAWRMp6P3tMts-XWSb263Ap97LyRQ5Wno/edit?usp=sharing">Ersti Tipps</a></li>
-            </ul>
-        </div>
-    </div>
+    {{with .Others}}
+    <details class="card group wide others" id="othersSection">
+        <summary>{{template "group-head" .}}<span class="summary-hint">Older courses and rarely used links</span></summary>
+        {{template "rows" .Entries}}
+    </details>
+    {{end}}
+
+    <p class="contribute">Missing a link? Every link here is one line in <code>redirect/routes.go</code>, so <a href="https://github.com/TUM-Dev/TUM.sexy/tree/master/redirect">add yours in a pull request</a>.</p>
 </main>
-<div class="padding"></div>
-<script type="text/javascript" src="/js/staticsearch.js"></script>
-<script type="text/javascript">
-    (function(){
-        function patNorm(str) {
-            return str.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-        }
-        function strNorm(str) {
-            return str.trim().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-        }
 
-        let mysearch = staticsearch(document.getElementById("main"), {tomark:true, transformPattern:patNorm, transformStr:strNorm});
-        let searchbox = document.getElementById("searchbox");
+<div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button type="button" id="toast-undo">Undo</button></div>
 
-        searchbox.addEventListener('input', function(evt) {
-            // hide/show hidden section if currently searching
-            if (this.value === ""){
-                document.getElementById("othersSection").setAttribute("style", "display:none")
-            }else {
-                document.getElementById("othersSection").setAttribute("style", "display:block")
-            }
-
-            let pattern = this.value;
-            mysearch.filter(pattern);
-        });
-
-        searchbox.focus();
-        if( /Android|webOS|iPhone|iPad|iPod|BlackBerry/i.test(navigator.userAgent) ) {
-            let offtop = searchbox.getBoundingClientRect().top + document.body.scrollTop;
-            document.documentElement.scrollTop = offtop;
-        }
-    })();
-</script>
-{{if .Cats}}
-    <script async defer src="/js/cats.js"></script>
-{{end}}
+<script src="{{asset "/js/pins.js"}}"></script>
+<script src="{{asset "/js/search.js"}}"></script>
+{{if .Cats}}<script src="{{asset "/js/cats.js"}}"></script>{{end}}
 {{end}}
 
-{{define "footer-left"}}
-{{if not .Cats}}
-    <div class="left">
-        <a href="/cats">Gimme' cats!</a>
-    </div>
+{{define "group-head"}}
+<div class="group-head"><h2 class="group-title">{{section .Name}}</h2><span class="count">{{len .Entries}}</span></div>
 {{end}}
+
+{{define "rows"}}
+<ul class="rows">
+    {{range .}}<li class="row" data-sub="{{.Sub}}" data-name="{{.Description}}">
+        <a class="row-link" href="https://{{.Sub}}.tum.sexy"><span class="slug">{{.Sub}}<span class="tld">.tum.sexy</span></span><span class="desc" title="{{.Description}}">{{.Description}}</span></a>
+        <button class="pin-btn" type="button" aria-pressed="false" aria-label="Pin {{.Sub}}.tum.sexy" title="Pin to the top">{{template "icon-pin"}}</button>
+    </li>
+    {{end}}
+</ul>
 {{end}}
+
+{{define "footer-extra"}}{{if not .Cats}}<a href="/cats">Gimme' cats!</a>{{end}}{{end}}

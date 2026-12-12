@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -92,15 +93,24 @@ func collapseSpaces(s string) string {
 	return strings.Join(strings.Fields(s), " ")
 }
 
-// frontPageSection returns the entries under an <h4> heading, up to the end of its column.
+// sectionHeading matches a front page section heading and captures its name.
+var sectionHeading = regexp.MustCompile(`<h2 class="group-title">([^<]+)</h2>`)
+
+// frontPageSection returns the entries under a section heading, up to the end of its list.
 func frontPageSection(t *testing.T, page, heading string) string {
 	t.Helper()
-	_, afterHeading, found := strings.Cut(page, "<h4>"+heading+"</h4>")
+	_, section, found := strings.Cut(page, `<h2 class="group-title">`+heading+`</h2>`)
 	if !found {
-		t.Fatalf("front page has no <h4>%s</h4> section", heading)
+		t.Fatalf("front page has no section headed %q", heading)
 	}
-	section, _, _ := strings.Cut(afterHeading, "</div>")
+	section, _, _ = strings.Cut(section, "</ul>")
 	return section
+}
+
+// entryHTML is how the front page lists a route, after getPage collapses whitespace.
+func entryHTML(sub, description string) string {
+	return `<a class="row-link" href="https://` + sub + `.tum.sexy"><span class="slug">` + sub +
+		`<span class="tld">.tum.sexy</span></span><span class="desc" title="` + description + `">` + description + `</span></a>`
 }
 
 func readRepoFile(t *testing.T, path string) string {
@@ -314,9 +324,8 @@ func TestFrontPageLoadsStylesAndScripts(t *testing.T) {
 	page := getPage(t, "tum.sexy", "/")
 
 	for _, ref := range []string{
-		`href="/css/normalize.css"`, `href="/css/skeleton.css"`, `href="/css/custom.css"`,
-		`src="/js/pins.js"`, `src="/js/staticsearch.js"`,
-		`href="/favicon.png"`, `href="opensearchdescription.xml"`,
+		`href="/css/site.css?v=`, `src="/js/pins.js?v=`, `src="/js/search.js?v=`, `src="/js/theme.js?v=`,
+		`href="/favicon.png"`, `href="/opensearchdescription.xml"`,
 	} {
 		if !strings.Contains(page, ref) {
 			t.Errorf("front page does not reference %s", ref)
@@ -338,23 +347,23 @@ func TestFrontPageSectionsAppearInOrder(t *testing.T) {
 	page := getPage(t, "tum.sexy", "/")
 
 	var headings []string
-	for _, chunk := range strings.Split(page, "<h4>")[1:] {
-		heading, _, _ := strings.Cut(chunk, "</h4>")
-		headings = append(headings, heading)
+	for _, m := range sectionHeading.FindAllStringSubmatch(page, -1) {
+		headings = append(headings, m[1])
 	}
 
+	// 6. Semester has no routes, so it is not shown.
 	want := []string{"1. Semester", "2. Semester", "3. Semester", "4. Semester", "5. Semester",
-		"6. Semester", "Special", "Electives", "Others"}
+		"General", "Electives", "Others"}
 	if !slices.Equal(headings, want) {
 		t.Errorf("section headings\n got: %q\nwant: %q", headings, want)
 	}
 }
 
 func TestFrontPageListsHungerUnderSpecial(t *testing.T) {
-	special := frontPageSection(t, getPage(t, "tum.sexy", "/"), "Special")
+	special := frontPageSection(t, getPage(t, "tum.sexy", "/"), "General")
 
-	if !strings.Contains(special, `Mensa Speiseplan — <a href="https://hunger.tum.sexy">hunger.tum.sexy</a>`) {
-		t.Error("hunger.tum.sexy is not listed in the Special section")
+	if !strings.Contains(special, entryHTML("hunger", "Mensa Speiseplan")) {
+		t.Error("hunger.tum.sexy is not listed in the Special section, shown as General")
 	}
 }
 
@@ -362,7 +371,7 @@ func TestFrontPageListsRouteWithoutSectionUnderOthers(t *testing.T) {
 	// Example: aso is in no section of redirect/routes.go.
 	others := frontPageSection(t, getPage(t, "tum.sexy", "/"), "Others")
 
-	if !strings.Contains(others, `Applied Strategy and Organization — <a href="https://aso.tum.sexy">aso.tum.sexy</a>`) {
+	if !strings.Contains(others, entryHTML("aso", "Applied Strategy and Organization")) {
 		t.Error("aso.tum.sexy is not listed under Others")
 	}
 }
@@ -374,9 +383,9 @@ func TestOthersSectionCarriesTheIDTheSearchScriptToggles(t *testing.T) {
 	if !found {
 		t.Fatal(`front page has no id="othersSection"`)
 	}
-	_, afterOpeningTag, _ := strings.Cut(fromOthersID, ">")
-	if !strings.HasPrefix(strings.TrimSpace(afterOpeningTag), "<h4>Others</h4>") {
-		t.Error(`id="othersSection" is not on the element that holds <h4>Others</h4>`)
+	firstHeading, _, _ := strings.Cut(fromOthersID, "</h2>")
+	if !strings.HasSuffix(firstHeading, ">Others") {
+		t.Error(`id="othersSection" is not on the element that holds the Others heading`)
 	}
 }
 
@@ -385,8 +394,7 @@ func TestFrontPageListsEveryRoute(t *testing.T) {
 	page := getPage(t, "tum.sexy", "/")
 
 	for _, sub := range slices.Sorted(maps.Keys(routes)) {
-		entry := collapseSpaces(routes[sub]["description"]) +
-			` — <a href="https://` + sub + `.tum.sexy">` + sub + `.tum.sexy</a>`
+		entry := entryHTML(sub, collapseSpaces(routes[sub]["description"]))
 		if !strings.Contains(page, entry) {
 			t.Errorf("missing entry: %s", entry)
 		}
@@ -406,7 +414,7 @@ func TestEveryListedRouteHasPinButton(t *testing.T) {
 	routes := fetchRoutes(t)
 	page := getPage(t, "tum.sexy", "/")
 
-	if pins := strings.Count(page, `onclick="addPin(this)"`); pins < len(routes) {
+	if pins := strings.Count(page, `class="pin-btn"`); pins < len(routes) {
 		t.Errorf("got %d pin buttons, want one per route (%d)", pins, len(routes))
 	}
 }
@@ -434,7 +442,7 @@ func TestFrontPageOffersCatsWithoutLoadingThem(t *testing.T) {
 func TestCatsPathLoadsCats(t *testing.T) {
 	page := getPage(t, "tum.sexy", "/cats")
 
-	if !strings.Contains(page, `src="/js/cats.js"`) {
+	if !strings.Contains(page, `src="/js/cats.js?v=`) {
 		t.Error("GET tum.sexy/cats does not load /js/cats.js")
 	}
 	if strings.Contains(page, `href="/cats"`) {
@@ -445,7 +453,7 @@ func TestCatsPathLoadsCats(t *testing.T) {
 func TestCatsQueryParameterLoadsCats(t *testing.T) {
 	page := getPage(t, "tum.sexy", "/?cats=1")
 
-	if !strings.Contains(page, `src="/js/cats.js"`) {
+	if !strings.Contains(page, `src="/js/cats.js?v=`) {
 		t.Error("GET tum.sexy/?cats=1 does not load /js/cats.js")
 	}
 }
@@ -470,7 +478,7 @@ func TestEduroamPage(t *testing.T) {
 	if !strings.Contains(page, "<title>tum.sexy | Configure eduroam Wifi</title>") {
 		t.Error("missing eduroam page title")
 	}
-	if !strings.Contains(page, "<h3>How to configure your eduroam securely</h3>") {
+	if !strings.Contains(page, ">How to configure your eduroam securely</h1>") {
 		t.Error("missing eduroam heading")
 	}
 	if !strings.Contains(page, `href="https://cat.eduroam.org/"`) {
@@ -482,12 +490,12 @@ func TestEduroamPage(t *testing.T) {
 
 func TestAssetsAreServedUnchanged(t *testing.T) {
 	assets := []struct{ path, contentType string }{
-		{"/css/custom.css", "text/css"},
-		{"/css/normalize.css", "text/css"},
-		{"/css/skeleton.css", "text/css"},
+		{"/css/site.css", "text/css"},
+		{"/fonts/inter.woff2", "font/woff2"},
 		{"/js/cats.js", "javascript"},
 		{"/js/pins.js", "javascript"},
-		{"/js/staticsearch.js", "javascript"},
+		{"/js/search.js", "javascript"},
+		{"/js/theme.js", "javascript"},
 		{"/img/clear-material.svg", "image/svg+xml"},
 		{"/img/pin-material.svg", "image/svg+xml"},
 		{"/favicon.png", "image/png"},

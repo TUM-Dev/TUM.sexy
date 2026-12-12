@@ -1,35 +1,56 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="utf-8">
+<head>
+    <meta charset="utf-8">
+    <title>tum.sexy | {{block "title" .}}Fancy stuff related to TUM{{end}}</title>
+    <meta name="description" content="Helpful links, subdomains, redirects and tools for students of the Technical University Munich (TUM)">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+    <script>
+        // Apply the saved theme before first paint: dark, light, cats, or auto (nothing saved) to follow the system.
+        try { var mode = localStorage.getItem("theme"); } catch (e) {}
+        if (mode === "dark" || mode === "light") document.documentElement.dataset.theme = mode;
+        document.documentElement.dataset.mode = mode === "dark" || mode === "light" || mode === "cats" ? mode : "auto";
+    </script>
+    <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{{asset "/css/site.css"}}">
+    <link rel="search" href="/opensearchdescription.xml" type="application/opensearchdescription+xml" title="tum.sexy">
+    <link rel="icon" type="image/png" href="/favicon.png">
+</head>
+<body>
+<header class="site-header">
+    <div class="wrap topbar">
+        {{block "brand" .}}<a class="wordmark" href="/" aria-label="tum.sexy home">tum<span>.sexy</span></a>{{end}}
+        <nav class="topnav" aria-label="Site">
+            {{block "nav-cats" .}}<a class="topnav-link hide-sm" href="/cats">Gimme' cats!</a>{{end}}
+            <a class="topnav-link hide-sm" href="https://github.com/TUM-Dev/TUM.sexy" aria-label="Source code on GitHub">{{template "icon-github"}}<span>GitHub</span></a>
+            <button class="theme-toggle" type="button" id="theme-toggle" aria-label="Change theme">{{template "icon-moon"}}{{template "icon-sun"}}{{template "icon-auto"}}{{template "icon-cat"}}</button>
+            <a class="button" href="https://github.com/TUM-Dev/TUM.sexy/tree/master/redirect">Add a link</a>
+        </nav>
+    </div>
+</header>
+<section class="hero">
+    <div class="wrap">
+        {{template "hero" .}}
+    </div>
+</section>
 
-        <title>tum.sexy | {{block "title" .}}Fancy stuff related to TUM{{end}}</title>
+{{template "content" .}}
 
-        <meta name="description" content="Helpful links, subdomains, redirects and tools for students of the Technical University Munich (TUM)">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-
-        <link href='https://fonts.googleapis.com/css?family=Raleway:400,300,600,700' rel='stylesheet' type='text/css'>
-        <link rel="stylesheet" href="/css/normalize.css">
-        <link rel="stylesheet" href="/css/skeleton.css">
-        <link rel="stylesheet" href="/css/custom.css">
-        <script src="/js/pins.js"></script>
-
-        <link rel="search" href="opensearchdescription.xml" type="application/opensearchdescription+xml" title="tum.sexy"/>
-
-        <link rel="icon" type="image/png" href="/favicon.png"/>
-    </head>
-    <body>
-        <div class="container">
-            {{template "content" .}}
-        </div>
-
-
-        <div id="footer">
-            {{block "footer-left" .}}{{end}}
-            <div class="right">
-                Provided by <a href="https://tum.app">TUM Dev</a>
-            </div>
-        </div>
-        <script async defer src="//buttons.github.io/buttons.js"></script>
-    </body>
+<footer class="site-footer">
+    <div class="wrap footer-inner">
+        <p>Run by students in <a href="https://tum.dev">TUM Dev</a>. Not an official TUM website.</p>
+        <nav class="footer-links" aria-label="Footer">
+            <a href="https://github.com/TUM-Dev/TUM.sexy/tree/master/redirect">Add a link</a>
+            <a href="/#tools">Projects</a>
+            <a href="https://github.com/TUM-Dev/TUM.sexy">Source code</a>
+            {{block "footer-extra" .}}<a href="/cats">Gimme' cats!</a>{{end}}
+        </nav>
+    </div>
+</footer>
+<script src="{{asset "/js/theme.js"}}"></script>
+</body>
 </html>

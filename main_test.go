@@ -35,7 +35,7 @@ func TestFrontPageRenders(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("GET tum.sexy/: got status %d, want %d", rec.Code, http.StatusOK)
 	}
-	if link := `<a href="https://hunger.tum.sexy">`; !strings.Contains(rec.Body.String(), link) {
+	if link := `href="https://hunger.tum.sexy"`; !strings.Contains(rec.Body.String(), link) {
 		t.Errorf("GET tum.sexy/: got no %s", link)
 	}
 }
@@ -77,7 +77,7 @@ func TestFrontPageDoesNotLoadCats(t *testing.T) {
 func TestCatsPathLoadsCats(t *testing.T) {
 	res := get(t, "tum.sexy", "/cats")
 
-	if res.Code != http.StatusOK || !strings.Contains(res.Body.String(), `src="/js/cats.js"`) {
+	if res.Code != http.StatusOK || !strings.Contains(res.Body.String(), `src="/js/cats.js?v=`) {
 		t.Errorf("GET tum.sexy/cats: got %d, want 200 and a page that loads /js/cats.js", res.Code)
 	}
 }
@@ -85,7 +85,7 @@ func TestCatsPathLoadsCats(t *testing.T) {
 func TestCatsQueryParameterLoadsCats(t *testing.T) {
 	res := get(t, "tum.sexy", "/?cats=1")
 
-	if !strings.Contains(res.Body.String(), `src="/js/cats.js"`) {
+	if !strings.Contains(res.Body.String(), `src="/js/cats.js?v=`) {
 		t.Error("GET tum.sexy/?cats=1 does not load /js/cats.js")
 	}
 }
@@ -240,4 +240,10 @@ func TestHealthcheckFailsOnErrorStatus(t *testing.T) {
 	if err := checkHealth(srv.Listener.Addr().String()); err == nil {
 		t.Error("checkHealth on a server answering 500: nil, want an error")
 	}
+}
+
+func serve(req *http.Request) *httptest.ResponseRecorder {
+	rec := httptest.NewRecorder()
+	newSite().ServeHTTP(rec, req)
+	return rec
 }
