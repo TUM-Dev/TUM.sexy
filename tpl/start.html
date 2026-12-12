@@ -1,12 +1,13 @@
+{{define "brand"}}<h1 class="wordmark wordmark-big">TUM<span>.sexy</span></h1>{{end}}
+{{define "nav-cats"}}{{if not .Cats}}<a class="topnav-link hide-sm" href="/cats">{{t "footer.cats"}}</a>{{end}}{{end}}
+
 {{define "hero"}}
 <div class="hero-body">
-    <p class="eyebrow">{{t "hero.eyebrow" .Links}}</p>
-    <h1 class="hero-title">{{t "hero.title"}}</h1>
+    <p class="hero-lede">{{t "hero.lede"}}</p>
     {{with .Example}}<p class="redirect-demo" role="img" aria-label="{{t "hero.example.label" .Sub .Target}}"><s class="demo-long">{{.Target}}</s> <span class="demo-short">{{.Sub}}<span>.tum.sexy</span></span></p>{{end}}
     <div class="search" role="search">
         {{template "icon-search"}}
         <input type="search" id="searchbox" placeholder="{{t "search.placeholder"}}" aria-label="{{t "search.label"}}" aria-describedby="search-status" autocomplete="off" spellcheck="false" enterkeyhint="go">
-        <kbd class="search-key" aria-hidden="true">/</kbd>
         <button class="search-clear" type="button" id="search-clear" aria-label="{{t "search.clear"}}" hidden>{{template "icon-close"}}</button>
     </div>
 </div>
@@ -70,11 +71,7 @@
         </ul>
     </section>
 
-    <section class="card contribute">
-        <h2>{{t "contribute.title"}}</h2>
-        <p>{{th "contribute.text"}}</p>
-        <a class="button" href="https://github.com/TUM-Dev/TUM.sexy/tree/master/redirect">{{t "contribute.button"}}</a>
-    </section>
+    <p class="contribute">{{th "contribute.text"}}</p>
 </main>
 </div>
 

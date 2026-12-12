@@ -6,7 +6,8 @@
     <meta name="description" content="{{t "meta.description"}}">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#0d0d0d">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
     <link rel="alternate" hreflang="en" href="?lang=en">
     <link rel="alternate" hreflang="de" href="?lang=de">
     <script>
@@ -24,10 +25,10 @@
 <body>
 <header class="site-header">
     <div class="wrap topbar">
-        <a class="wordmark" href="/" aria-label="{{t "nav.home"}}">tum<span>.sexy</span></a>
+        {{block "brand" .}}<a class="wordmark" href="/" aria-label="{{t "nav.home"}}">tum<span>.sexy</span></a>{{end}}
         <nav class="topnav" aria-label="{{t "nav.site"}}">
-            <a class="topnav-link" href="/#tools">{{t "nav.tools"}}</a>
-            <a class="topnav-link topnav-github" href="https://github.com/TUM-Dev/TUM.sexy" aria-label="{{t "nav.github"}}">{{template "icon-github"}}<span>GitHub</span></a>
+            {{block "nav-cats" .}}<a class="topnav-link hide-sm" href="/cats">{{t "footer.cats"}}</a>{{end}}
+            <a class="topnav-link hide-sm" href="https://github.com/TUM-Dev/TUM.sexy" aria-label="{{t "nav.github"}}">{{template "icon-github"}}<span>GitHub</span></a>
             <a class="topnav-link lang-switch" href="?lang={{otherLang}}" hreflang="{{otherLang}}" lang="{{otherLang}}" aria-label="{{t "lang.switch.label"}}">{{template "icon-globe"}}<span>{{t "lang.switch"}}</span></a>
             <button class="theme-toggle" type="button" id="theme-toggle" aria-label="{{t "nav.theme"}}">{{template "icon-moon"}}{{template "icon-sun"}}</button>
             <a class="button" href="https://github.com/TUM-Dev/TUM.sexy/tree/master/redirect">{{t "nav.add"}}</a>
