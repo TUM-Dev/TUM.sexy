@@ -3,6 +3,7 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"embed"
 	"flag"
 	"fmt"
@@ -21,7 +22,7 @@ import (
 )
 
 var (
-	//go:embed css img js pret favicon.png opensearchdescription.xml
+	//go:embed css fonts img js pret favicon.png opensearchdescription.xml
 	public embed.FS
 	//go:embed tpl
 	templates embed.FS
@@ -85,22 +86,39 @@ type site struct {
 
 func newSite() *site {
 	sections := redirect.Sections()
-	type startPage struct {
-		Sections []redirect.Section
-		Cats     bool
-	}
 	return &site{
-		front:   mustRender("start.html", startPage{sections, false}),
-		cats:    mustRender("start.html", startPage{sections, true}),
+		front:   mustRender("start.html", newFrontPage(sections, false)),
+		cats:    mustRender("start.html", newFrontPage(sections, true)),
 		eduroam: mustRender("eduroam.html", nil),
 		modTime: time.Now(),
 	}
 }
 
+// funcs are the template functions. section shows the Special section as General.
+var funcs = template.FuncMap{
+	"asset": asset,
+	"section": func(name string) string {
+		if name == "Special" {
+			return "General"
+		}
+		return name
+	},
+}
+
+// asset returns the URL of a file in public with a hash of its content, such as /css/site.css?v=1a2b3c4d.
+// Each change to the file changes its URL, so browsers never pair a new page with an old script or stylesheet.
+func asset(p string) string {
+	b, err := fs.ReadFile(public, strings.TrimPrefix(p, "/"))
+	if err != nil {
+		panic(err)
+	}
+	return fmt.Sprintf("%s?v=%x", p, sha256.Sum256(b))[:len(p)+len("?v=")+8]
+}
+
 func mustRender(page string, data any) []byte {
-	t := template.Must(template.ParseFS(templates, "tpl/layout.html", "tpl/"+page))
+	t := template.Must(template.New(page).Funcs(funcs).ParseFS(templates, "tpl/layout.html", "tpl/icons.html", "tpl/"+page))
 	var b bytes.Buffer
-	if err := t.Execute(&b, data); err != nil {
+	if err := t.ExecuteTemplate(&b, "layout.html", data); err != nil {
 		panic(err)
 	}
 	return b.Bytes()
@@ -158,5 +176,7 @@ func (s *site) serveFile(w http.ResponseWriter, r *http.Request, p string) {
 		return
 	}
 	defer f.Close()
+	// Files change with every deploy but keep their names, so browsers must check before reusing a copy.
+	w.Header().Set("Cache-Control", "no-cache")
 	http.ServeContent(w, r, p, s.modTime, f.(io.ReadSeeker)) // embed.FS files are seekable
 }

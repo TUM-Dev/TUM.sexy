@@ -10,8 +10,8 @@ import (
 
 func expectTarget(t *testing.T, sub, want string) {
 	t.Helper()
-	if got := target(sub); got != want {
-		t.Errorf("target(%q)\n got: %s\nwant: %s", sub, got, want)
+	if got := Target(sub); got != want {
+		t.Errorf("Target(%q)\n got: %s\nwant: %s", sub, got, want)
 	}
 }
 

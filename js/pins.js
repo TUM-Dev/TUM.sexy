@@ -1,42 +1,68 @@
-let pins = [];
+// Pinned links, kept in localStorage as [{n: description, l: subdomain}].
+// The Pinned card shows copies of the server-rendered rows, so a pin looks exactly like the link it came from.
+(function () {
+    const list = document.getElementById("pins");
+    if (!list) return;
+    const card = document.getElementById("pinned");
+    const count = document.getElementById("pin-count");
+    const toast = document.getElementById("toast");
+    const KEY = "pins";
+    const source = new Map([...document.querySelectorAll(".row")].map(r => [r.dataset.sub, r]));
 
-function removePin(elem) {
-    let removeN = elem.parentElement.children[1].innerHTML
-    let removeL = elem.parentElement.children[2].children[0].href
-    pins = pins.filter(pin => pin.n !== removeN && pin.l !== removeL)
-    localStorage.setItem("pins", JSON.stringify(pins))
-    render()
-}
-
-function addPin(elem) {
-    const parentContent = elem.parentElement.innerText
-    let pinName = parentContent.substring(0, parentContent.lastIndexOf(" — "))
-    let pinUrl = parentContent.substring(parentContent.lastIndexOf(" — ") + 3)
-    pinUrl = pinUrl.slice(0, -10)
-    // make sure the pin is not already in the list
-    if (pins.filter(pin =>  pin.n === pinName && pin.l === pinUrl ).length > 0) {
-        return
+    function load() {
+        try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; }
     }
-    pins.push({"n": pinName, "l": pinUrl})
-    localStorage.setItem("pins", JSON.stringify(pins))
-    elem.parentElement.removeChild(elem)
-    render()
-}
+    let pins = load();
+    const isPinned = sub => pins.some(p => p.l === sub);
 
-function render() {
-    document.getElementById("pins").innerHTML = `${pins.map(pin =>
-        `<div class="card">
-            <img class="unpin" src="img/clear-material.svg" alt="unpin" onclick="removePin(this)">
-            <div class="cardheader">${pin.n}</div>
-            <div class="cardtext">
-                <a href="https://${pin.l}.tum.sexy">${pin.l}.tum.sexy</a>
-            </div>
-        </div>`).join('')}` + '<div class="placeholder"></div>'.repeat(3)//seems off, but appears to be common praxis
-}
-
-window.onload = function () {
-    if (document.getElementById("pins")){
-        pins = JSON.parse(localStorage.getItem("pins") === null ? "[]" : localStorage.getItem("pins"))
-        render()
+    function render() {
+        // Pins of routes that no longer exist stay stored but are not shown.
+        const shown = pins.filter(p => source.has(p.l));
+        list.replaceChildren(...shown.map(function (p) {
+            const row = source.get(p.l).cloneNode(true);
+            row.classList.add("is-pin");
+            row.hidden = false;
+            return row;
+        }));
+        card.hidden = shown.length === 0;
+        count.textContent = shown.length;
+        document.querySelectorAll(".row").forEach(function (row) {
+            const pinned = isPinned(row.dataset.sub);
+            const button = row.querySelector(".pin-btn");
+            button.setAttribute("aria-pressed", pinned);
+            button.setAttribute("aria-label", (pinned ? "Unpin " : "Pin ") + row.dataset.sub + ".tum.sexy");
+        });
     }
-}
+
+    function save(next) {
+        pins = next;
+        localStorage.setItem(KEY, JSON.stringify(pins));
+        render();
+    }
+
+    let toastTimer;
+    function notify(text, undo) {
+        document.getElementById("toast-text").textContent = text;
+        document.getElementById("toast-undo").onclick = function () { save(undo); toast.hidden = true; };
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.hidden = true, 5000);
+    }
+
+    document.addEventListener("click", function (e) {
+        const button = e.target.closest(".pin-btn");
+        if (!button) return;
+        const row = button.closest(".row");
+        const sub = row.dataset.sub;
+        const before = pins;
+        if (isPinned(sub)) {
+            save(pins.filter(p => p.l !== sub));
+            notify("Unpinned " + sub + ".tum.sexy", before);
+        } else {
+            save(pins.concat({ n: row.dataset.name, l: sub }));
+            notify("Pinned " + sub + ".tum.sexy to the top", before);
+        }
+    });
+    window.addEventListener("storage", function (e) { if (e.key === KEY) { pins = load(); render(); } });
+    render();
+})();

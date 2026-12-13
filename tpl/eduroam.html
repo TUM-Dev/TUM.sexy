@@ -1,23 +1,33 @@
 {{define "title"}}Configure eduroam Wifi{{end}}
 
+{{define "hero"}}
+<div class="hero-body">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">tum.sexy</a> <span aria-hidden="true">/</span> eduroam</nav>
+    <h1 class="hero-title">How to configure your eduroam securely</h1>
+    <p class="hero-lede">Set up wrongly, eduroam lets third parties read your TUM password in plain text.</p>
+</div>
+{{end}}
+
 {{define "content"}}
-<div class="row" id="header-row">
-    <h1 id="sexy-name"><a href="http://tum.sexy">TUM<strong>.sexy</strong></a> | eduroam config</h1>
+<main class="wrap" id="main">
+<div class="edu">
+    <section>
+        <h2>iOS, macOS, Windows and Linux</h2>
+        <p>Use the automatic setup in the <a href="http://app.tum.sexy">TUM Campus App</a>. It installs a profile that checks the server certificate for you. This is the easiest way.</p>
+    </section>
+    <section>
+        <h2>Android</h2>
+        <p>The built-in setup is secure without extra tools. Follow the <a href="https://doku.lrz.de/pages/viewpage.action?pageId=39093089">LRZ setup instructions</a> step by step.</p>
+    </section>
+    <section>
+        <h2>No app? Use eduroam CAT</h2>
+        <p>Download the TUM profile from <a href="https://cat.eduroam.org/">eduroam CAT</a> and install it. Don’t join eduroam by just typing your username and password.</p>
+    </section>
+    <section>
+        <h2>Why bother?</h2>
+        <p>Without the right profile, your device doesn’t check who it is talking to. Anyone can open a fake “eduroam” hotspot, and your device will hand over your login.</p>
+        <p><a href="https://doku.lrz.de/display/PUBLIC/eduroam">LRZ: eduroam and CAT profile download</a></p>
+    </section>
 </div>
-<div class="row" style="margin-top:10%; text-align: center;">
-    <h3>How to configure your eduroam securely</h3>
-    <ul>
-        <li>Eduroam setup on Android is secure even without CAT. Please have a look at the <a href="https://doku.lrz.de/pages/viewpage.action?pageId=39093089">setup instructions</a>.</li>
-        <li>For all other operating systems, use the automatic setup of the <a href="http://app.tum.sexy">TUM Campus App</a> (recommended) or use a profile from <a href="https://cat.eduroam.org/">Eduroam CAT</a>.</li>
-        <li>If configured wrongly, third parties are able to see your password in plaintext.</li>
-    </ul>
-
-    <br>
-    <br>
-
-    <h5>Further readings / References</h5>
-    <ul>
-        <li><a href="https://doku.lrz.de/display/PUBLIC/eduroam">LRZ: eduroam CAT profile download</a></li>
-    </ul>
-</div>
+</main>
 {{end}}
