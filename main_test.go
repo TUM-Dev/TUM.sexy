@@ -56,12 +56,20 @@ func TestHostWithPortAndCapitalsIsStillTheApex(t *testing.T) {
 	}
 }
 
-// The old site was PHP, so /index.php is the front page even on a subdomain.
-func TestIndexPhpServesFrontPageOnSubdomain(t *testing.T) {
+func TestIndexPhpRedirectsToFrontPageOnSubdomain(t *testing.T) {
 	res := get(t, "hunger.tum.sexy", "/index.php")
 
-	if res.Code != http.StatusOK || !strings.Contains(res.Body.String(), `href="https://hunger.tum.sexy"`) {
-		t.Errorf("GET hunger.tum.sexy/index.php: got %d %s, want 200 and the front page",
+	if res.Code != http.StatusMovedPermanently || res.Header().Get("Location") != "/" {
+		t.Errorf("GET hunger.tum.sexy/index.php: got %d %s, want 301 /",
+			res.Code, res.Header().Get("Location"))
+	}
+}
+
+func TestIndexPhpRedirectPreservesQuery(t *testing.T) {
+	res := get(t, "tum.sexy", "/index.php?cats=1")
+
+	if res.Code != http.StatusMovedPermanently || res.Header().Get("Location") != "/?cats=1" {
+		t.Errorf("GET tum.sexy/index.php?cats=1: got %d %s, want 301 /?cats=1",
 			res.Code, res.Header().Get("Location"))
 	}
 }
@@ -98,11 +106,20 @@ func TestCatsQueryParameterZeroDoesNotLoadCats(t *testing.T) {
 	}
 }
 
-func TestEduroamPage(t *testing.T) {
+func TestEduroamPhpRedirectsToCleanPath(t *testing.T) {
 	res := get(t, "tum.sexy", "/eduroam.php")
 
+	if res.Code != http.StatusMovedPermanently || res.Header().Get("Location") != "/eduroam" {
+		t.Errorf("GET tum.sexy/eduroam.php: got %d %s, want 301 /eduroam",
+			res.Code, res.Header().Get("Location"))
+	}
+}
+
+func TestEduroamPage(t *testing.T) {
+	res := get(t, "tum.sexy", "/eduroam")
+
 	if res.Code != http.StatusOK || !strings.Contains(res.Body.String(), `href="https://cat.eduroam.org/"`) {
-		t.Errorf("GET tum.sexy/eduroam.php: got %d, want 200 and a page linking eduroam CAT", res.Code)
+		t.Errorf("GET tum.sexy/eduroam: got %d, want 200 and a page linking eduroam CAT", res.Code)
 	}
 }
 

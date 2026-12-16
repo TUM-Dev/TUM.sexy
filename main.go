@@ -130,7 +130,9 @@ func (s *site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	host, _, _ := strings.Cut(strings.ToLower(r.Host), ":")
 	apex := host == "tum.sexy" || host == "www.tum.sexy"
 	switch {
-	case p == "/index.php" || apex && p == "/":
+	case p == "/index.php":
+		redirectToPath(w, r, "/")
+	case apex && p == "/":
 		if q := r.URL.Query(); q.Has("cats") && q.Get("cats") != "0" {
 			writePage(w, s.cats)
 		} else {
@@ -139,6 +141,8 @@ func (s *site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case apex && p == "/cats":
 		writePage(w, s.cats)
 	case p == "/eduroam.php":
+		redirectToPath(w, r, "/eduroam")
+	case p == "/eduroam":
 		writePage(w, s.eduroam)
 	case isFile(p):
 		s.serveFile(w, r, p)
@@ -151,6 +155,14 @@ func (s *site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	default:
 		http.NotFound(w, r)
 	}
+}
+
+func redirectToPath(w http.ResponseWriter, r *http.Request, path string) {
+	target := *r.URL
+	target.Path = path
+	target.RawPath = ""
+	w.Header().Set("Location", target.RequestURI())
+	w.WriteHeader(http.StatusMovedPermanently)
 }
 
 func writePage(w http.ResponseWriter, page []byte) {

@@ -33,7 +33,7 @@ var tools = []tool{
 	{"Calendar Proxy", "Cleans up the TUMonline iCal feed: “Tutorübung” becomes “TÜ”, and locations work in map apps.", "https://cal.tum.app/", "cal.tum.app"},
 	{"TUM.Menu", "Today’s Mensa menus (Speiseplan).", "https://hunger.tum.sexy", "hunger.tum.sexy"},
 	{"MI Raumbelegungen", "Room bookings in the MI building.", "https://rooms.tum.sexy", "rooms.tum.sexy"},
-	{"eduroam setup", "Set up the campus Wi-Fi without leaking your password.", "/eduroam.php", "eduroam.tum.sexy"},
+	{"eduroam setup", "Set up the campus Wi-Fi without leaking your password.", "/eduroam", "eduroam.tum.sexy"},
 	{"TUM Video Scraper", "Download and jump-cut lectures from live.rbg.tum.de and Panopto.", "https://github.com/Valentin-Metz/tum_video_scraper", "github.com"},
 	{"artemis-dl", "Download your Artemis programming exercises in one go.", "https://github.com/hruzgar/artemis-dl", "github.com"},
 	{"Ersti Tipps", "Tips for your first semester, collected by students.", "https://docs.google.com/document/d/1eW6DmvvKoolAWRMp6P3tMts-XWSb263Ap97LyRQ5Wno/edit?usp=sharing", "docs.google.com"},
