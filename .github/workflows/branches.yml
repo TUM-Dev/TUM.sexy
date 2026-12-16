@@ -23,6 +23,13 @@ jobs:
         with:
           go-version-file: e2e/go.mod
           cache: false
+      - name: Pull Docker Hub images through mirror.gcr.io
+        run: |
+          config=/etc/docker/daemon.json
+          current='{}'
+          if sudo test -s "$config"; then current="$(sudo cat "$config")"; fi
+          jq '."registry-mirrors" = ((."registry-mirrors" // []) + ["https://mirror.gcr.io"] | unique)' <<< "$current" | sudo tee "$config" > /dev/null
+          sudo systemctl reload docker
       - name: Build and start the site
         run: |
           docker build -t tumsexy:e2e .
