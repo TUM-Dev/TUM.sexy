@@ -309,11 +309,10 @@ func TestFrontPageIsServedOnWww(t *testing.T) {
 	}
 }
 
-func TestIndexPhpServesFrontPage(t *testing.T) {
-	page := getPage(t, "tum.sexy", "/index.php")
-
-	if !strings.Contains(page, "<title>tum.sexy | Fancy stuff related to TUM</title>") {
-		t.Error("missing front page title")
+func TestIndexPhpRedirectsToFrontPage(t *testing.T) {
+	res := get(t, "tum.sexy", "/index.php")
+	if res.status != http.StatusMovedPermanently || res.location != "/" {
+		t.Errorf("GET tum.sexy/index.php: got %d %s, want 301 /", res.status, res.location)
 	}
 }
 
@@ -466,11 +465,11 @@ func TestCatsQueryParameterZeroDoesNotLoadCats(t *testing.T) {
 // --- eduroam page ---
 
 func TestEduroamSubdomainLeadsToEduroamPage(t *testing.T) {
-	expectRedirect(t, "eduroam.tum.sexy", "/", "https://tum.sexy/eduroam.php")
+	expectRedirect(t, "eduroam.tum.sexy", "/", "https://tum.sexy/eduroam")
 }
 
 func TestEduroamPage(t *testing.T) {
-	page := getPage(t, "tum.sexy", "/eduroam.php")
+	page := getPage(t, "tum.sexy", "/eduroam")
 
 	if !strings.Contains(page, "<title>tum.sexy | Configure eduroam Wifi</title>") {
 		t.Error("missing eduroam page title")

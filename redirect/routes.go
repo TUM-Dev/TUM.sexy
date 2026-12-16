@@ -40,7 +40,7 @@ var routes = map[string]route{
 	"dsolver":          {Description: "DSolver", Target: "https://www.dsolver.de/"},
 	"ea":               {Description: "Efficient Algorithms", Target: "https://lti1.in.tum.de/lehre/2024WS/ea/index.html"},
 	"eat-api":          {Description: "eat-api output in a human readable format as well as the base url for eat-api calls", Target: "https://tum-dev.github.io/eat-api/"},
-	"eduroam":          {Description: "HowTo: Setup eduroam securely!", Target: "https://tum.sexy/eduroam.php"},
+	"eduroam":          {Description: "HowTo: Setup eduroam securely!", Target: "https://tum.sexy/eduroam"},
 	"eidi":             {Description: "Einführung in die Informatik (Moodle-Kurs)", MoodleID: "111399"},
 	"eist":             {Description: "Einführung in die Softwaretechnik", Target: "https://dse.in.tum.de/teaching/eist-26/", MoodleID: "106644"},
 	"ent":              {Description: "Entrepeneurship", MoodleID: "100432"},
