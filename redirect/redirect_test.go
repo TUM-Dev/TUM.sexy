@@ -22,7 +22,7 @@ func TestRouteRedirectsToTarget(t *testing.T) {
 
 func TestRouteWithTargetAndMoodleIDRedirectsToTarget(t *testing.T) {
 	// Example: theo has both a target and a moodle_id.
-	expectTarget(t, "theo", "https://www14.in.tum.de/lehre/2025SS/theo/index.html.en")
+	expectTarget(t, "theo", "https://lti1.in.tum.de/lehre/2025SS/theo/index.html.en")
 }
 
 func TestRouteWithOnlyMoodleIDRedirectsToMoodleCourse(t *testing.T) {
