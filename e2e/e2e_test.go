@@ -134,9 +134,9 @@ func TestRedirectDropsPathAndQuery(t *testing.T) {
 }
 
 func TestRouteWithTargetAndMoodleIDRedirectsToTarget(t *testing.T) {
-	// Example: ase has both a target and a moodle_id.
-	expectRedirect(t, "ase.tum.sexy", "/",
-		"https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950840506")
+	// Example: st has both a target and a moodle_id.
+	expectRedirect(t, "st.tum.sexy", "/",
+		"https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950839222")
 }
 
 func TestRouteWithOnlyMoodleIDRedirectsToMoodleCourse(t *testing.T) {
@@ -145,8 +145,8 @@ func TestRouteWithOnlyMoodleIDRedirectsToMoodleCourse(t *testing.T) {
 }
 
 func TestMPrefixRedirectsToMoodleCourse(t *testing.T) {
-	// Example: ase has both a target and a moodle_id.
-	expectRedirect(t, "mase.tum.sexy", "/", "https://www.moodle.tum.de/course/view.php?id=80385")
+	// Example: st has both a target and a moodle_id.
+	expectRedirect(t, "mst.tum.sexy", "/", "https://www.moodle.tum.de/course/view.php?id=44034")
 }
 
 func TestMPrefixOnRouteWithoutMoodleIDFallsBackToTarget(t *testing.T) {
@@ -187,18 +187,15 @@ func TestEverySynonymRedirectsLikeItsRoute(t *testing.T) {
 	// From synonyms in redirect/routes.go, minus roomfinder: it names another
 	// synonym (finder), which isn't resolved, so it redirects home today.
 	synonyms := []struct{ synonym, route string }{
-		{"365", "semesterticket"}, {"a", "artemis"}, {"ada", "advalgs"}, {"afl", "automata"},
-		{"ai", "ki"}, {"algebra", "algebra1"}, {"bs", "gbs"}, {"csd", "pride"},
-		{"eidi1", "eidi"}, {"eidi2", "fpv"}, {"erap", "gra"}, {"erapra", "gra"},
+		{"365", "semesterticket"}, {"a", "artemis"}, {"afl", "automata"}, {"ai", "ki"},
+		{"bs", "gbs"}, {"eidi1", "eidi"}, {"erap", "gra"}, {"erapra", "gra"},
 		{"erapraktikum", "gra"}, {"ezs", "rts"}, {"finder", "nav"}, {"gdb", "db"},
-		{"gpp", "pgdp"}, {"hsw", "wahl"}, {"info1", "eidi"}, {"info2", "fpv"},
-		{"kino", "film"}, {"l", "live"}, {"la", "linalg"}, {"latex", "sharelatex"},
-		{"match", "matching"}, {"navigatum", "nav"}, {"netz", "grnvs"}, {"np", "numprog"},
-		{"pat", "pse"}, {"patterns", "pse"}, {"protein", "pp"}, {"queer", "diversity"},
-		{"rooms", "room"}, {"schach", "chess"}, {"sem", "semantics"}, {"semantik", "semantics"},
-		{"sp-ge", "ge-sp"}, {"sp-ma", "ma-sp"}, {"sv-gastaccount", "sv-gast"}, {"tex", "sharelatex"},
-		{"ticket", "semesterticket"}, {"tumi", "esn"}, {"uml", "apollon"}, {"zoom", "conf"},
-		{"zweidi", "fpv"},
+		{"hsw", "wahl"}, {"info1", "eidi"}, {"kino", "film"}, {"l", "live"},
+		{"la", "linalg"}, {"latex", "sharelatex"}, {"navigatum", "nav"}, {"netz", "grnvs"},
+		{"np", "numprog"}, {"pat", "pse"}, {"patterns", "pse"}, {"protein", "pp"},
+		{"rooms", "room"}, {"schach", "chess"}, {"sp-ge", "ge-sp"}, {"sp-ma", "ma-sp"},
+		{"sv-gastaccount", "sv-gast"}, {"tex", "sharelatex"}, {"ticket", "semesterticket"}, {"tumi", "esn"},
+		{"uml", "apollon"},
 	}
 	for _, s := range synonyms {
 		t.Run(s.synonym, func(t *testing.T) {
@@ -239,8 +236,8 @@ func fetchRoutes(t *testing.T) map[string]map[string]string {
 func TestJSONEndpointServesEveryRoute(t *testing.T) {
 	routes := fetchRoutes(t)
 
-	if len(routes) < 170 {
-		t.Errorf("got %d routes, want about 179 (as in redirect/routes.go)", len(routes))
+	if len(routes) < 140 {
+		t.Errorf("got %d routes, want about 145 (as in redirect/routes.go)", len(routes))
 	}
 }
 
@@ -420,11 +417,11 @@ func TestEveryListedRouteHasPinButton(t *testing.T) {
 }
 
 func TestRouteDescriptionsAreHTMLEscaped(t *testing.T) {
-	// Example: diversity's description contains "&".
+	// Example: dea's description contains "&".
 	res := get(t, "tum.sexy", "/")
 
-	if !strings.Contains(res.body, "Diversity &amp; Queer Referat") {
-		t.Error(`"Diversity & Queer Referat" is not HTML-escaped as "Diversity &amp; Queer Referat"`)
+	if !strings.Contains(res.body, "Data Engineering &amp; Analytics") {
+		t.Error(`"Data Engineering & Analytics" is not HTML-escaped as "Data Engineering &amp; Analytics"`)
 	}
 }
 
