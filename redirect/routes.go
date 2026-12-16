@@ -52,7 +52,7 @@ var routes = map[string]route{
 	"dwt":              {Description: "Diskrete Wahrscheinlichkeitstheorie", Target: "https://campus.tum.de/tumonline/ee/ui/ca2/app/desktop/#/slc.tm.cp/student/courses/950798517"},
 	"ea":               {Description: "Efficient Algorithms", Target: "https://www14.in.tum.de/lehre/2024WS/ea/index.html"},
 	"eat-api":          {Description: "eat-api output in a human readable format as well as the base url for eat-api calls", Target: "https://tum-dev.github.io/eat-api/"},
-	"eduroam":          {Description: "HowTo: Setup eduroam securely!", Target: "https://tum.sexy/eduroam.php"},
+	"eduroam":          {Description: "HowTo: Setup eduroam securely!", Target: "https://tum.sexy/eduroam"},
 	"eidi":             {Description: "Einführung in die Informatik (Moodle-Kurs)", MoodleID: "111399"},
 	"eist":             {Description: "Einführung in die Softwaretechnik", Target: "https://dse.in.tum.de/teaching/eist-25/", MoodleID: "106644"},
 	"ent":              {Description: "Entrepeneurship", MoodleID: "100432"},
